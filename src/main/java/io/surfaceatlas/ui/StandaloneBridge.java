@@ -52,7 +52,15 @@ public final class StandaloneBridge implements HostBridge {
     @Override public boolean darkTheme() { return dark; }
     @Override public Font displayFont() { return new Font(Font.SANS_SERIF, Font.PLAIN, 13); }
     @Override public Font monoFont() { return new Font(Font.MONOSPACED, Font.PLAIN, 12); }
-    @Override public Frame ownerFrame() { return null; }
+    private Frame owner;
+
+    /** The frame dialogs fall back to (Burp's suite frame inside Burp); tests set one to check ownership. */
+    public StandaloneBridge withOwnerFrame(Frame f) {
+        owner = f;
+        return this;
+    }
+
+    @Override public Frame ownerFrame() { return owner; }
     @Override public void applyHostTheme(Component c) { }
     @Override public String editionLabel() { return "Standalone"; }
     @Override public boolean professional() { return false; }

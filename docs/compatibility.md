@@ -2,7 +2,7 @@
 
 | Component | Tested | Notes |
 |---|---|---|
-| Burp Suite Community 2025.11.6 (macOS, Apple silicon, bundled Java 24.0.2) | Runtime-tested, 1.0.0: capture, UI, native editors, Repeater/Intruder, pop-out, export/import, unload/reload, quit; see `docs/evidence/` | |
+| Burp Suite Community 2025.11.6 | Automated tests only so far; the in-Burp checks in `docs/bapp/pre-submit-checklist.md` are pending | |
 | Burp Suite Professional 2025.11.6 | Not runtime-tested | Uses the same Montoya calls; scanner-issue import is Professional-only |
 | Montoya API | Compiled against 2025.11 (compile-only, not bundled) | Newer API methods are not used, so older 2025.x Burp builds should load it; not verified |
 | Java | Bytecode 21; built with JDK 21, runs on Burp's bundled Java 24 | |

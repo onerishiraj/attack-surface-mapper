@@ -39,7 +39,7 @@ What this shows:
 Not measured: capture-queue throughput under sustained real proxy load, and these runs inside Burp on its Java 24
 runtime.
 
-### With security analysis (M10, 2026-12-17)
+### With security analysis (2026-12-17)
 Same benchmark after security facts were added to ingestion. "Threat model" evaluates every rule for every endpoint
 (`ThreatModelView.build`) on the layout thread, never the UI thread.
 
@@ -52,7 +52,7 @@ Same benchmark after security facts were added to ingestion. "Threat model" eval
 Security facts cost about 0.5 KB of heap per endpoint, and ingest time is unchanged within noise. The analysis is linear:
 project-wide lookups (methods per route, origins that use authentication) are computed once per run.
 
-### Relations graph layout (M12, 2026-12-17)
+### Relations graph layout (2026-12-17)
 Deterministic force-directed layout (Barnes–Hut repulsion, spring attraction, then overlap removal) on clustered
 synthetic graphs. The layout runs on the layout thread, never the UI thread.
 

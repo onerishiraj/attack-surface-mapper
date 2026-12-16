@@ -6,7 +6,7 @@ Burp; it never leaves 127.0.0.1.
 ```sh
 ./gradlew jar
 SCRATCH=$(mktemp -d)
-sed "s#__ATLAS_JAR__#$PWD/build/libs/Surface-Atlas-1.0.0.jar#" tools/smoke/burp-user-config.template.json > $SCRATCH/user.json
+sed "s#__ATLAS_JAR__#$(ls $PWD/build/libs/*.jar | head -1)#" tools/smoke/burp-user-config.template.json > $SCRATCH/user.json
 python3 -I tools/smoke/fixture_app.py 8765 &          # synthetic app
 BURP="/Applications/Burp Suite Community Edition.app/Contents/Resources"
 "$BURP/jre.bundle/Contents/Home/bin/java" -Xmx2g -Dsurface-atlas.home=$SCRATCH/surface-atlas-home \

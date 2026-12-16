@@ -27,5 +27,4 @@ The following need a person at the screen:
 - Multi-monitor geometry.
 - Screen readers.
 
-These are tracked as DONE-NR (implemented, not runtime-verified) in `ROADMAP.md`. The runtime evidence we do have is in
-`docs/evidence/`.
+These are covered by the manual checks in `docs/bapp/pre-submit-checklist.md`.
