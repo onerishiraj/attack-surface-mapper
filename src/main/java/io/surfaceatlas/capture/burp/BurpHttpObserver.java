@@ -65,7 +65,7 @@ public final class BurpHttpObserver implements HttpHandler {
             return;
         }
         Origin origin = BurpMessages.origin(req.httpService());
-        if (tool == ToolKind.EXTENSIONS && io.surfaceatlas.ai.AiTraffic.isOwn(origin.host(), origin.port())) {
+        if (tool == ToolKind.EXTENSIONS && io.surfaceatlas.ai.ExternalProviders.isOwnTraffic(origin.host(), origin.port())) {
             pipeline.stats().toolFiltered.incrementAndGet();
             return;
         }

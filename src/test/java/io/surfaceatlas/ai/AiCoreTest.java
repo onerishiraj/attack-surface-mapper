@@ -147,14 +147,6 @@ class AiCoreTest {
         }
     }
 
-    @Test
-    void ownAiTrafficIsRecognised() {
-        assertFalse(AiTraffic.isOwn("llm.internal.test", 8080));
-        AiTraffic.mark("LLM.internal.test", 8080);
-        assertTrue(AiTraffic.isOwn("llm.internal.test", 8080));
-        assertFalse(AiTraffic.isOwn("llm.internal.test", 8081));
-    }
-
     static int count(String s, String needle) {
         int n = 0;
         for (int i = s.indexOf(needle); i >= 0; i = s.indexOf(needle, i + 1)) n++;

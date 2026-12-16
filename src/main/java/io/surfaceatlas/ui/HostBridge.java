@@ -48,8 +48,6 @@ public interface HostBridge {
     /** AI providers the host offers (Burp AI inside Burp, plus any configured external ones). */
     default java.util.List<io.surfaceatlas.ai.AiProvider> aiProviders() { return java.util.List.of(); }
 
-    /** Networking for AI connector settings ("Test connection"); null outside Burp. */
-    default io.surfaceatlas.ai.HttpTransport aiTransport() { return null; }
 
     /** Burp history/site-map source; null outside Burp. */
     io.surfaceatlas.capture.HistorySource history();

@@ -28,15 +28,13 @@ final class BurpBridge implements HostBridge {
         this.pro = pro;
         java.util.List<io.surfaceatlas.ai.AiProvider> ps = new java.util.ArrayList<>();
         ps.add(new BurpAiProvider(api, pro));
-        ps.addAll(io.surfaceatlas.ai.ExternalProviders.list(prefs, new BurpTransport(api)));
+        ps.addAll(io.surfaceatlas.ai.ExternalProviders.list(prefs, api));
         this.aiProviders = java.util.List.copyOf(ps);
     }
 
     @Override
     public java.util.List<io.surfaceatlas.ai.AiProvider> aiProviders() { return aiProviders; }
 
-    @Override
-    public io.surfaceatlas.ai.HttpTransport aiTransport() { return new BurpTransport(api); }
 
     static HttpRequest toBurp(HttpRecord r) {
         HttpService svc = HttpService.httpService(r.request.origin().host(), r.request.origin().port(),
