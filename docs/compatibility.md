@@ -2,7 +2,7 @@
 
 | Component | Tested | Notes |
 |---|---|---|
-| Burp Suite Community 2025.11.6 | Automated tests only so far; the in-Burp checks in `docs/bapp/pre-submit-checklist.md` are pending | |
+| Burp Suite Community 2025.11.6 (macOS, Apple silicon, bundled Java 24.0.2) | 2026-12-17, 1.1.0: loads cleanly, SQLite works inside Burp, passive capture through the proxy (14 requests, each recorded once, 12 endpoints, 6 edges), out-of-scope request ignored, no password/cookie/token values in endpoint data, no errors in Burp's output. The on-screen checks in `docs/bapp/pre-submit-checklist.md` (views, greyed-out AI items, unload/reload) are pending | |
 | Burp Suite Professional 2025.11.6 | Not runtime-tested | Uses the same Montoya calls; scanner-issue import is Professional-only |
 | Montoya API | Compiled against 2025.11 (compile-only, not bundled) | Newer API methods are not used, so older 2025.x Burp builds should load it; not verified |
 | Java | Bytecode 21; built with JDK 21, runs on Burp's bundled Java 24 | |
