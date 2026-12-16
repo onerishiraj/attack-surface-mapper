@@ -1,0 +1,13 @@
+Surface Atlas bundles the following third-party components. Burp Suite and the Montoya API are NOT bundled
+(Montoya is a compile-only dependency supplied by Burp at runtime).
+
+- sqlite-jdbc (org.xerial:sqlite-jdbc 3.55.0.0) — Apache License 2.0. Includes SQLite (public domain).
+  https://github.com/xerial/sqlite-jdbc
+- Jackson databind/core/annotations and jackson-dataformat-yaml (com.fasterxml.jackson 2.23.1) — Apache License 2.0.
+  https://github.com/FasterXML/jackson
+- SnakeYAML (org.yaml:snakeyaml, transitive via jackson-dataformat-yaml) — Apache License 2.0.
+  https://bitbucket.org/snakeyaml/snakeyaml
+
+Apache License 2.0 text: https://www.apache.org/licenses/LICENSE-2.0
+Surface Atlas itself is licensed under the GNU General Public License v3.0 (see LICENSE); Apache-2.0 components are
+GPL-3.0 compatible.

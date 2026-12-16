@@ -1,0 +1,13 @@
+build/
+.gradle/
+.idea/
+*.iml
+.DS_Store
+*.db
+*.db-wal
+*.db-shm
+/out/
+/local/
+# never commit assessment data
+*.surface-atlas
+*.surface-atlas.zip

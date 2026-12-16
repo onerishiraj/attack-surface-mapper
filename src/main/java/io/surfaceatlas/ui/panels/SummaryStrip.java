@@ -1,0 +1,92 @@
+package io.surfaceatlas.ui.panels;
+
+import io.surfaceatlas.assessment.Coverage;
+import io.surfaceatlas.capture.CapturePipeline;
+import io.surfaceatlas.capture.CaptureStats;
+import io.surfaceatlas.domain.EvidenceLevel;
+import io.surfaceatlas.model.Endpoint;
+import io.surfaceatlas.model.ProjectModel;
+import io.surfaceatlas.ui.Theme;
+import io.surfaceatlas.ui.Ui;
+import io.surfaceatlas.ui.UiContext;
+
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import java.awt.FlowLayout;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+
+/** One-line project summary with explicit definitions in tooltips. */
+public final class SummaryStrip extends JPanel {
+    private final UiContext ctx;
+    private final JLabel endpoints = metric("Endpoints");
+    private final JLabel referenced = metric("Referenced only");
+    private final JLabel origins = metric("Origins");
+    private final JLabel groups = metric("Functions");
+    private final JLabel coverage = metric("Coverage");
+    private final JLabel findings = metric("Open findings");
+    private final JLabel capture = metric("Capture");
+
+    public SummaryStrip(UiContext ctx) {
+        super(new FlowLayout(FlowLayout.LEFT, 18, 4));
+        this.ctx = ctx;
+        Theme t = ctx.theme();
+        setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, t.line));
+        add(endpoints);
+        add(referenced);
+        add(origins);
+        add(groups);
+        add(coverage);
+        add(findings);
+        add(capture);
+        referenced.setToolTipText("Endpoints known only from links, site-map stubs or specifications; never observed responding");
+        endpoints.setToolTipText("Endpoints with at least one observed request (request-only or confirmed)");
+        refresh();
+    }
+
+    private JLabel metric(String name) {
+        JLabel l = Ui.plain(name + ": —");
+        l.getAccessibleContext().setAccessibleName(name);
+        return l;
+    }
+
+    public void refresh() {
+        ProjectModel m = ctx.model();
+        record S(int observed, int refs, int origins, int groups, Coverage.Result cov, long open) {}
+        S s = m.read(() -> {
+            int obs = 0, refs = 0;
+            Set<String> o = new HashSet<>();
+            for (Endpoint e : m.endpoints()) {
+                if (e.evidence().compareTo(EvidenceLevel.REQUEST_ONLY) >= 0) obs++;
+                else refs++;
+                o.add(e.origin().key());
+            }
+            return new S(obs, refs, o.size(), m.groups().size(), Coverage.compute(m), m.findings().stream().filter(f -> f.open()).count());
+        });
+        endpoints.setText("Endpoints: " + Ui.count(s.observed()));
+        referenced.setText("Referenced: " + Ui.count(s.refs()));
+        origins.setText("Origins: " + s.origins());
+        groups.setText("Functions: " + s.groups());
+        coverage.setText(String.format(Locale.ROOT, "Coverage: %.0f%% (%d/%d)", s.cov().ratio() * 100, s.cov().coveredPairs(), s.cov().applicablePairs()));
+        coverage.setToolTipText(s.cov().explain());
+        findings.setText("Open findings: " + s.open());
+        refreshCapture();
+    }
+
+    public void refreshCapture() {
+        CapturePipeline p = ctx.app.pipeline();
+        boolean paused = ctx.app.captureSettings().paused();
+        if (p == null) {
+            capture.setText("Capture: no project");
+            return;
+        }
+        CaptureStats st = p.stats();
+        String state = paused ? "paused" : "live";
+        long dropped = st.dropped.get();
+        capture.setText("Capture: " + state + " · queue " + st.queueDepth + (dropped > 0 ? " · dropped " + dropped : ""));
+        capture.setForeground(dropped > 0 ? Theme.hex(0xE5534B) : paused ? ctx.theme().muted : getForeground());
+        capture.setToolTipText("<html>" + Ui.html(st.summary()).replace("\n", "<br>") + "</html>");
+    }
+}
