@@ -12,6 +12,18 @@ It is **local-first and passive**:
 - It has no telemetry.
 - Everything is stored in a per-project SQLite file on your machine.
 
+## Quick start
+1. **Download** [`Surface-Atlas-1.1.0.jar`](https://github.com/onerishiraj/surface-atlas/releases/latest) from the
+   **Releases** page (under **Assets**).
+2. **Install:** in Burp, open **Extensions → Installed → Add**, choose type **Java**, and select the JAR. A **Surface Atlas**
+   tab appears.
+3. **Add your target to Burp's scope:** **Target → Site map**, right-click the host → **Add to scope**.
+   Without this step nothing is recorded.
+4. **Get traffic in:** browse the site through Burp, and/or click **Import…** to bring in what Burp already has.
+5. **Explore:** endpoints appear on the map. Click one to see its details.
+
+Stuck? See the [Frequently asked questions](docs/user-guide.md#frequently-asked-questions).
+
 ## Features
 - **Capture.** Live, in-scope capture from the Burp tools you choose, plus import of Proxy history, the site map and
   scanner issues.

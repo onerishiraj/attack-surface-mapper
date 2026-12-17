@@ -1,5 +1,7 @@
 # User guide
 
+New to Surface Atlas? Start with the [Frequently asked questions](#frequently-asked-questions) at the end of this guide.
+
 ## 1. Start a project
 Open the **Surface Atlas** tab. Use **Projects…** to create one project per assessment, then open, rename, back up or delete
 projects. Every project is a separate local database.
@@ -166,3 +168,158 @@ so use **Back up first…** if you may need the bodies later.
 - If Burp quits unexpectedly, a banner tells you the last saved state was restored. Surface Atlas saves every 2 s.
 - Save errors appear in the status bar and are retried.
 - Surface Atlas's log lines appear in Burp's **Extensions → Output/Errors** and contain no traffic.
+
+## Frequently asked questions
+
+New to Surface Atlas? Here are answers to the questions people most often ask when they start using it.
+
+### Getting started
+
+**Which file do I download, and from where?**
+Download `Surface-Atlas-1.1.0.jar` from the **Releases** page of the GitHub repository (under **Assets**). This is the
+only file you need. The `.sha256` file next to it lets you check the download wasn't damaged or altered:
+`shasum -a 256 Surface-Atlas-1.1.0.jar` should print the same value.
+
+**Does it work in Burp Suite Community Edition?**
+Yes. Everything works in Community except **AI analysis**, which needs Burp Suite Professional with Burp AI. Burp's
+**crawler** and **scanner** are also Professional features, so in Community you collect traffic by browsing the site
+yourself through Burp.
+
+**I installed it. Where is it?**
+Look for the **Surface Atlas** tab along the top of Burp, next to tabs like Proxy and Target. If it isn't there, open
+**Extensions → Installed**, check Surface Atlas is listed and ticked, and look at its **Errors** tab.
+
+### If it isn't working
+
+**Why is my map empty?**
+Almost always because your target isn't in **Burp's target scope** yet. Surface Atlas only records websites in scope, so it
+never stores traffic from other sites you visit. In Burp, go to **Target → Site map**, right-click your target's host
+and choose **Add to scope**, then browse the site again. Other possible reasons:
+- capture is paused: the button shows **❚❚ Capture paused**; click it to resume;
+- the traffic came from a Burp tool that isn't selected in **Capture settings… → Tools** (only **Proxy** is selected at
+  first);
+- the traffic was sent before Surface Atlas was installed; see the next question.
+
+**I browsed the site before installing Surface Atlas. Is that traffic lost?**
+No. Burp still has it. Live capture only sees traffic sent after Surface Atlas is running; to bring in what Burp already
+has, click **Import… → Burp history, site map and scanner issues**.
+
+**Why does a request say "no response"?**
+The server never finished replying. This is normal for live streams (for example, endpoints that push events
+continuously) and for requests that timed out. Surface Atlas shows this honestly instead of inventing a status code.
+
+**Why are the AI options greyed out?**
+In Burp Community this is expected: AI analysis needs Burp Suite Professional with Burp AI. Hover over a greyed-out
+item to see the reason. In Professional, make sure AI is enabled for Surface Atlas in Burp's **Extensions** settings.
+
+**I closed Burp Community and my proxy history is gone. Did Surface Atlas lose my data too?**
+No. Burp Community doesn't save its own history when it closes, but Surface Atlas keeps everything it has already recorded or
+imported in its own project. Tip: if you want Surface Atlas to have Burp's history, run **Import…** before closing Burp.
+
+### Bringing in data
+
+**How do I bring in the work I already did in Burp?**
+Click **Import… → Burp history, site map and scanner issues**. A preview shows how much will be imported before anything
+happens. It runs in the background, and you can cancel it.
+
+**Will it import my scanner findings?**
+Yes, in Burp Professional. Each scanner issue becomes a finding linked to its endpoint and marked *unverified*, so you
+can confirm it yourself. Burp Community has no scanner, so there are no issues to import.
+
+**Will importing twice create duplicates?**
+No. Anything already in the project is skipped, so you can import again after doing more work in Burp.
+
+**Does importing bring in websites outside my scope?**
+Not by default. Only in-scope items are imported, so add your target to scope before importing.
+
+### Organising your data
+
+**How do I start over, or remove something I imported?**
+Create a new project: **Projects… → New…**. It starts empty, and new traffic goes into it from then on. The old project
+is kept, so you can go back to it, back it up (**Back up…**) or remove it (**Delete…**, which asks you to type its name
+to confirm).
+
+**Can I keep separate projects for different targets or clients?**
+Yes, and this is recommended: one project per assessment. Switch between them with **Projects…**. Each project is a
+separate file, so data never mixes.
+
+**How do I capture only a fresh crawl, without my old scans or attack traffic?** *(Burp Professional)*
+1. Create a new project: **Projects… → New…**.
+2. Open **Capture settings… → Tools**, tick **Scanner** (Burp sends crawler traffic under its Scanner tool), and untick
+   **Proxy** if you don't want your own browsing included.
+3. Make sure your target is in Burp's scope.
+4. In Burp, choose **New scan** and the scan type **Crawl**: not "Crawl and audit" (which sends attack payloads) and not
+   "New live task".
+5. Don't use **Import…**. That is what would bring in your old scans.
+6. When the crawl finishes, untick **Scanner** again, so later audit scans don't flow into this project.
+
+Tip: set up Surface Atlas **before** you start the scan. If you start a scan first and then pause it, resuming won't resend
+the requests already made; use **Scan again** to start from the beginning.
+
+### Safety and your data
+
+**Will Surface Atlas attack my target or send requests to it?**
+No. It only watches traffic that passes through Burp and reads what Burp has already stored. It never sends, repeats,
+changes or scans anything. The only thing it ever sends is an AI analysis, and only after you've seen exactly what
+will be sent and pressed **Send**.
+
+**Where is my data stored?**
+On your own computer, in the `.surface-atlas` folder in your home folder. Each project is a local database that only your
+user account can open. Nothing is uploaded, and there is no telemetry.
+
+**Are passwords, tokens and cookies saved?**
+The full requests and responses you capture are kept in your local project as evidence, just as Burp keeps them, so
+treat project files as sensitive. Secret values are kept out of everything else: endpoint summaries, the Security tab,
+exports and reports. Exports are redacted by default, and turning that off asks for confirmation. Surface Atlas does not
+encrypt project files, so keep them on an encrypted disk if you need that.
+
+### Using Surface Atlas
+
+**How do I see the request and response for an endpoint?**
+Click the endpoint on the map, then open the **Evidence** tab in the inspector on the right. It uses Burp's own request
+and response viewers.
+
+**How do I know what I haven't tested yet?**
+Mark your progress in the endpoint's **Tests** tab (for example *Pass / tested*, *Fail / confirmed finding* or
+*Not applicable*). The **Coverage** view then shows, as a heatmap, which endpoints and folders still need work. The
+**Threat model** view lists every suggested test idea across the site.
+
+**How do I test as different users, for example admin and a normal user?**
+Choose **Assess ▾ → Acting as role…** and pick the role you're logged in as, then browse. Switch the role, log in as
+the other user and browse again. The **Access matrix** view then shows what each role could reach.
+
+**How do I record a user journey, such as checkout?**
+Choose **Assess ▾ → Record workflow…**, give it a name, and go through the journey in the browser. When you're done,
+choose **Assess ▾ → Stop recording**. You can view it in the **Workflow** and **Sequence** views.
+
+**How do I make a report I can share?**
+Click **Export…** and choose **HTML report** (or CSV, JSON and others). Secrets are redacted by default, so the report is
+safe to share once you've reviewed it.
+
+### Understanding the screen
+
+**What do "observed", "referenced" and "declared" mean?**
+- **Observed:** a request was actually sent to it and seen by Burp.
+- **Referenced:** it was found as a link or file in a page, but never requested yet.
+- **Declared:** it came from an imported file, such as an API specification, but hasn't been requested yet.
+
+**What's the difference between a test idea and a finding?**
+A **test idea** is a suggestion of what to try, based on what the traffic shows; it is not proof of a problem. A
+**finding** is an issue you (or Burp's scanner) recorded. You can turn a test idea into a finding from the **Security**
+tab once you've confirmed it.
+
+**What do the numbers in the status bar mean?**
+- **Endpoints:** endpoints seen in real traffic.
+- **Referenced:** endpoints only seen as links.
+- **Origins:** websites (host and port) in the project.
+- **Functions:** functional groups, such as login or admin.
+- **Coverage:** how much of your checklist is done.
+- **Open findings:** findings not yet closed.
+- **Capture:** whether capture is live or paused; hover over it for details.
+
+### Removing it
+
+**How do I remove Surface Atlas and its data?**
+In Burp, open **Extensions → Installed**, select Surface Atlas and click **Remove**. Your projects stay in the `.surface-atlas`
+folder in your home folder, so they're there if you install it again. Delete that folder to remove all its data
+permanently.
