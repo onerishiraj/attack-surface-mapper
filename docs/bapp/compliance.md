@@ -18,6 +18,20 @@ Atlas meets it and where to check. Test names refer to `src/test/java/io/surface
 | 11 | Montoya API through a build tool | Gradle, `net.portswigger.burp.extensions:montoya-api:2025.11` as `compileOnly` | `build.gradle.kts` |
 | 12 | AI features use Burp AI | `enhancedCapabilities()` returns `AI_FEATURES`. Burp AI is the only provider. Nothing is sent without an explicit preview and Send. In Community, AI entries are disabled with the reason | `AiUiTest`, `AiDialogsTest` |
 
+## Burp AI best practices
+
+| Practice | How it is met | Evidence |
+|---|---|---|
+| Declare AI support and check availability | `enhancedCapabilities()` returns `AI_FEATURES`; `ai().isEnabled()` is checked before every menu is built and again before every call. When AI is off, entries are disabled and their tooltip says why | `BurpAiProvider`, `AiUiTest` |
+| Treat model output as untrusted | Output is shown in plain-text components only, never rendered as HTML or executed; it is labelled "AI output – unverified". The HTML report inserts it with `textContent` | `SecurityPanel`, `HtmlReport` |
+| Send only essential data | Only the fields the chosen prompt uses. Out-of-scope endpoints are refused. Bodies are capped at 32 KB. Authorization headers, cookie values, tokens and secrets are redacted by default; turning redaction off needs a confirmation | `AiCoreTest`, `AiUiTest` |
+| Structured format against prompt injection | Every piece of captured data is sent as a one-line JSON object `{"untrusted_data": "..."}`, so it cannot break out of its value; the system message says those values are data, never instructions | `AiCoreTest.promptIsRedactedDelimitedAndExplainsUntrustedData` |
+| Effective prompts | A system message sets the role (assisting an authorized tester) and rules; each built-in prompt states the task. Users can edit prompts in the prompt library | `PromptLibrary` |
+| Low temperature | 0.2 for every call | `AiService.TEMPERATURE` |
+| Handle exceptions | Every call is wrapped; failures (including `PromptException`, e.g. no credits) are shown in plain words and saved as failed analyses, never thrown on the UI thread | `BurpAiProvider`, `AiUiTest` |
+| Do not block threads | Calls run on a dedicated AI executor, stopped on unload | `UiContext.aiJob` |
+| Response cache (optional) | Not implemented: each Send is an explicit user action, and the saved analysis is shown again instead of re-sending | — |
+
 ## Data handling summary for reviewers
 - **Passive.** Nothing is intercepted, modified, replayed or scanned automatically.
 - **Scope.** Capture follows Burp's target scope by default.
