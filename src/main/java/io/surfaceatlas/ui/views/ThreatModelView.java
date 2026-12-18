@@ -130,9 +130,14 @@ public final class ThreatModelView implements View {
         });
     }
 
+    private Runnable countsListener = () -> {};
+
+    @Override
+    public void setCountsListener(Runnable listener) { this.countsListener = listener == null ? () -> {} : listener; }
+
     private void reload() {
         int gen = ++generation;
-        EndpointFilter f = filter;
+        EndpointFilter f = filter.copy(); // the UI may change its filter while the build runs
         summary.setText("Analysing…");
         ctx.layout(() -> {
             List<Row> built = build(ctx.model(), f);
@@ -140,6 +145,7 @@ public final class ThreatModelView implements View {
                 if (gen != generation) return;
                 all = built;
                 applyFilters();
+                countsListener.run();
             });
         });
     }

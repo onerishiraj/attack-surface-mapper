@@ -75,6 +75,10 @@ public final class SummaryStrip extends JPanel {
         refreshCapture();
     }
 
+    /** The capture status text and tooltip, as shown (for tests and accessibility checks). */
+    public String captureText() { return capture.getText(); }
+    public String captureTip() { return capture.getToolTipText(); }
+
     public void refreshCapture() {
         CapturePipeline p = ctx.app.pipeline();
         boolean paused = ctx.app.captureSettings().paused();
@@ -85,8 +89,22 @@ public final class SummaryStrip extends JPanel {
         CaptureStats st = p.stats();
         String state = paused ? "paused" : "live";
         long dropped = st.dropped.get();
-        capture.setText("Capture: " + state + " · queue " + st.queueDepth + (dropped > 0 ? " · dropped " + dropped : ""));
-        capture.setForeground(dropped > 0 ? Theme.hex(0xE5534B) : paused ? ctx.theme().muted : getForeground());
-        capture.setToolTipText("<html>" + Ui.html(st.summary()).replace("\n", "<br>") + "</html>");
+        long outOfScope = st.outOfScope.get();
+        boolean nothingInScope = outOfScope > 0 && st.processed.get() == 0 && st.queueDepth == 0 && st.pending == 0;
+        String tip = Ui.html(st.summary());
+        if (nothingInScope) {
+            capture.setText("Capture: " + state + " · nothing in scope (" + Ui.count(outOfScope) + " skipped)");
+            tip += "<br><br><b>Every request so far was outside the capture scope.</b><br>"
+                    + (ctx.app.captureSettings().scopeMode() == io.surfaceatlas.capture.CaptureSettings.ScopeMode.BURP_SCOPE
+                    ? "Add your target in Burp: Target → Site map → right-click the host → Add to scope,<br>"
+                    + "or switch the scope to a domain list in <i>" + Ui.html(ctx.host.captureSettingsLocation()) + "</i>."
+                    : "Add the target's domain to the scope in <i>" + Ui.html(ctx.host.captureSettingsLocation()) + "</i>.")
+                    + "<br>Requests already in Burp's proxy history can be added with <i>Import…</i>.";
+        } else {
+            capture.setText("Capture: " + state + " · queue " + st.queueDepth + (outOfScope > 0 ? " · out of scope " + Ui.count(outOfScope) : "")
+                    + (dropped > 0 ? " · dropped " + dropped : ""));
+        }
+        capture.setForeground(dropped > 0 ? Theme.hex(0xE5534B) : nothingInScope ? Theme.hex(0xC98A00) : paused ? ctx.theme().muted : getForeground());
+        capture.setToolTipText("<html>" + tip + "</html>");
     }
 }

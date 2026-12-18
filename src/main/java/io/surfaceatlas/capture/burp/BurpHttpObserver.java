@@ -71,7 +71,10 @@ public final class BurpHttpObserver implements HttpHandler {
         }
         String target = req.path();
         if (!scope.get().inScope(origin, target)) {
-            pipeline.stats().outOfScope.incrementAndGet();
+            if (pipeline.stats().outOfScope.incrementAndGet() == 1) {
+                io.surfaceatlas.util.Log.info("First request outside the capture scope was skipped (scope mode " + s.scopeMode()
+                        + "). Out-of-scope traffic is never recorded; see the status bar for counts");
+            }
             return;
         }
         boolean staticPath = ResourceKind.classify(target, null, null, null).isStatic();

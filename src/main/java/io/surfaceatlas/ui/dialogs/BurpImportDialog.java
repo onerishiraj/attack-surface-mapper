@@ -78,9 +78,15 @@ public final class BurpImportDialog extends JDialog {
         start.setEnabled(false);
         cancel.setText("Cancel");
         ImportProgress pr = new ImportProgress((done, total, phase) -> SwingUtilities.invokeLater(() -> {
-            progress.setMaximum((int) Math.max(1, total));
-            progress.setValue((int) done);
-            progress.setString(phase + ": " + done + " / " + total);
+            if (total < 0) { // streaming: total unknown, show a running count
+                progress.setIndeterminate(true);
+                progress.setString(phase + ": " + done + " items read");
+            } else {
+                progress.setIndeterminate(false);
+                progress.setMaximum((int) Math.max(1, total));
+                progress.setValue((int) done);
+                progress.setString(phase + ": " + done + " / " + total);
+            }
         }));
         running = pr;
         HistorySource.Options o = new HistorySource.Options(proxy.isSelected(), siteMap.isSelected(), issues.isSelected(),
@@ -92,6 +98,7 @@ public final class BurpImportDialog extends JDialog {
             return r;
         }, r -> {
             running = null;
+            progress.setIndeterminate(false);
             cancel.setText("Close");
             Map<RecordImporter.Outcome, Long> c = r.counts();
             progress.setString((r.cancelled() ? "Cancelled — kept what was imported. " : "Done. ")

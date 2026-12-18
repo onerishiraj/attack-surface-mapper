@@ -1,8 +1,7 @@
 package io.surfaceatlas.ui;
 
-import javax.swing.JFrame;
+import javax.swing.JDialog;
 import javax.swing.WindowConstants;
-import java.awt.Frame;
 import java.awt.GraphicsConfiguration;
 import java.awt.GraphicsDevice;
 import java.awt.GraphicsEnvironment;
@@ -13,10 +12,12 @@ import java.awt.event.WindowEvent;
 import java.util.Locale;
 
 /**
- * Independent, resizable top-level window hosting its own {@link Workspace} over the shared model. Geometry is
- * remembered and validated against the screens currently attached, so a disconnected monitor never strands it.
+ * Pop-out window hosting its own {@link Workspace} over the shared model: a resizable, modeless dialog owned by Burp's
+ * main window, so Burp manages its stacking and it follows Burp across monitors and minimising. It can still be moved
+ * to any screen and made full screen. Geometry is remembered and validated against the screens currently attached,
+ * so a disconnected monitor never strands it.
  */
-public final class DetachedWindow extends JFrame {
+public final class DetachedWindow extends JDialog {
     private final Workspace workspace;
     private final String prefKey;
     private final UiContext ctx;
@@ -25,7 +26,10 @@ public final class DetachedWindow extends JFrame {
 
     DetachedWindow(UiContext ctx, int index, java.util.function.Function<Workspace.Host, Workspace> factory, Workspace.Host host,
                    Window owner) {
-        super(io.surfaceatlas.Product.NAME + " — " + (ctx.app.current() == null ? "map" : ctx.app.current().name()) + (index > 1 ? " (" + index + ")" : ""));
+        super(ctx.host.ownerFrame() != null ? ctx.host.ownerFrame() : owner,
+                io.surfaceatlas.Product.NAME + " — " + (ctx.app.current() == null ? "map" : ctx.app.current().name()) + (index > 1 ? " (" + index + ")" : ""),
+                ModalityType.MODELESS);
+        setResizable(true);
         this.ctx = ctx;
         this.prefKey = "window." + index;
         this.workspace = factory.apply(host);
@@ -77,19 +81,17 @@ public final class DetachedWindow extends JFrame {
 
     void saveGeometry() {
         Rectangle r = isFullscreen() && beforeFullscreen != null ? beforeFullscreen : getBounds();
-        boolean max = (getExtendedState() & Frame.MAXIMIZED_BOTH) == Frame.MAXIMIZED_BOTH;
-        ctx.app.prefs().put(prefKey, String.format(Locale.ROOT, "%d,%d,%d,%d,%b", r.x, r.y, r.width, r.height, max));
+        ctx.app.prefs().put(prefKey, String.format(Locale.ROOT, "%d,%d,%d,%d", r.x, r.y, r.width, r.height));
     }
 
     private void restoreGeometry(Window owner) {
         String g = ctx.app.prefs().get(prefKey);
         Rectangle r = null;
-        boolean max = false;
         if (g != null) {
             try {
                 String[] p = g.split(",");
                 r = new Rectangle(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
-                max = p.length > 4 && Boolean.parseBoolean(p[4]);
+                // older versions stored a fifth "maximised" field; dialogs have no maximised state, so it is ignored
             } catch (RuntimeException e) {
                 r = null;
             }
@@ -100,7 +102,6 @@ public final class DetachedWindow extends JFrame {
             setSize(1280, 820);
             setLocationRelativeTo(owner);
         }
-        if (max) setExtendedState(Frame.MAXIMIZED_BOTH);
     }
 
     static boolean visibleOnSomeScreen(Rectangle r) {

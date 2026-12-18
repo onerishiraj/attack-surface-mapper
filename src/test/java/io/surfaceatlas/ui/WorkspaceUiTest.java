@@ -41,10 +41,23 @@ class WorkspaceUiTest {
         return (Workspace) ui.suiteTab();
     }
 
+    /** Inventory rows are built in the background; wait until the latest result is shown. */
+    static void settle(InventoryView v) throws Exception {
+        long end = System.currentTimeMillis() + 10_000;
+        boolean[] ok = {false};
+        while (System.currentTimeMillis() < end) {
+            SwingUtilities.invokeAndWait(() -> ok[0] = v.settled());
+            if (ok[0]) return;
+            Thread.sleep(10);
+        }
+        throw new AssertionError("inventory did not settle");
+    }
+
     @Test
     void inventoryShowsFilteredEndpointsAndSelectionDrivesInspector() throws Exception {
         UiPreview.layout(tab(), 1600, 900);
         InventoryView inv = (InventoryView) tab().views().get("inventory");
+        settle(inv);
         int defaultRows = inv.rows().size();
         assertTrue(defaultRows >= 15, "rows " + defaultRows);
         assertTrue(inv.rows().stream().noneMatch(r -> r.path().endsWith(".png")), "static hidden by default");
@@ -59,13 +72,18 @@ class WorkspaceUiTest {
             f.applyPreset(EndpointFilter.Preset.STATE_CHANGING, 0);
             tab().setFilter(f);
         });
+        settle(inv);
         assertTrue(inv.rows().stream().allMatch(r -> r.stateChanging()));
+        SwingUtilities.invokeAndWait(() -> { }); // the status update queued with the rows
+        String status = tab().statusText();
+        assertTrue(status.startsWith("Inventory: " + inv.rows().size() + " of "), "status follows the new rows at once: " + status);
         assertTrue(inv.rows().size() < defaultRows);
 
         // wait for background evidence load, then render for visual review
         Thread.sleep(400);
         UiPreview.flushEdt();
         SwingUtilities.invokeAndWait(() -> tab().setFilter(new EndpointFilter()));
+        settle(inv);
         Path png = UiPreview.render(tab(), 1600, 900, "workspace-inventory");
         assertTrue(png.toFile().length() > 10_000);
     }
@@ -78,6 +96,7 @@ class WorkspaceUiTest {
             f.text = "password";
             tab().setFilter(f);
         });
+        settle(inv);
         assertEquals(1, inv.rows().size(), "only the login POST has a 'password' parameter");
         assertEquals("POST", inv.rows().get(0).method());
     }
@@ -97,6 +116,8 @@ class WorkspaceUiTest {
         });
         InventoryView tabInv = (InventoryView) tab().views().get("inventory");
         InventoryView popInv = (InventoryView) pop.views().get("inventory");
+        settle(tabInv);
+        settle(popInv);
         assertTrue(popInv.rows().size() < tabInv.rows().size(), "filters are per window");
         String id = popInv.rows().get(0).id();
         SwingUtilities.invokeAndWait(() -> ctx().selection.select(pop, id));

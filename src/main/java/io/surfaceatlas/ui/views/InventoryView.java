@@ -49,10 +49,16 @@ public final class InventoryView implements View {
     private final JTable table = new JTable(tableModel);
     private final JScrollPane scroll = new JScrollPane(table);
     private EndpointFilter filter = new EndpointFilter();
+    /** Runs the snapshot off the Swing thread (the UI's layout executor); results are applied back on the EDT. */
+    private final java.util.function.Consumer<Runnable> worker;
+    private int generation;
+    private int applied;
+    private Runnable countsListener = () -> {};
     private boolean adjusting;
     private int total;
 
-    public InventoryView(ProjectModel model, SelectionModel selection, Theme theme) {
+    public InventoryView(ProjectModel model, SelectionModel selection, Theme theme, java.util.function.Consumer<Runnable> worker) {
+        this.worker = worker;
         this.model = model;
         this.selection = selection;
         this.theme = theme;
@@ -122,16 +128,37 @@ public final class InventoryView implements View {
     }
 
     @Override
+    public void setCountsListener(Runnable listener) { this.countsListener = listener == null ? () -> {} : listener; }
+
+    @Override
     public String counts() {
         return tableModel.rows.size() + " of " + total + " endpoints";
     }
 
     public List<Row> rows() { return List.copyOf(tableModel.rows); }
 
+    /** Rebuilds the rows in the background; only the newest request is applied, on the EDT. */
     void reload() {
-        EndpointFilter f = filter;
-        List<Row> rows = model.read(() -> snapshot(model, f));
-        total = model.read(model::endpointCount);
+        int gen = ++generation;
+        EndpointFilter f = filter.copy(); // the UI may change its filter while the snapshot runs
+        worker.accept(() -> {
+            List<Row> rows;
+            int count;
+            try {
+                rows = model.read(() -> snapshot(model, f));
+                count = model.read(model::endpointCount);
+            } catch (RuntimeException ex) {
+                io.surfaceatlas.util.Log.error("Inventory refresh failed", ex);
+                javax.swing.SwingUtilities.invokeLater(() -> { if (gen == generation) applied = gen; });
+                return;
+            }
+            javax.swing.SwingUtilities.invokeLater(() -> apply(gen, rows, count));
+        });
+    }
+
+    private void apply(int gen, List<Row> rows, int count) {
+        if (gen != generation) return; // a newer reload is on its way
+        total = count;
         Set<String> sel = selection.selected();
         adjusting = true;
         try {
@@ -139,8 +166,13 @@ public final class InventoryView implements View {
             restoreSelection(sel);
         } finally {
             adjusting = false;
+            applied = gen;
         }
+        countsListener.run();
     }
+
+    /** True when the table shows the result of the latest reload (call on the EDT). */
+    public boolean settled() { return applied == generation; }
 
     public static List<Row> snapshot(ProjectModel m, EndpointFilter f) {
         Map<String, List<String>> groupsByEndpoint = new HashMap<>();

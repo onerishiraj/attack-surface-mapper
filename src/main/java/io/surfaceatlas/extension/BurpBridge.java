@@ -35,6 +35,31 @@ final class BurpBridge implements HostBridge {
     @Override
     public java.util.List<io.surfaceatlas.ai.AiProvider> aiProviders() { return aiProviders; }
 
+    /** Registrations made through this bridge; the lifecycle removes them on unload. */
+    private final java.util.List<burp.api.montoya.core.Registration> registrations = new java.util.ArrayList<>();
+
+    java.util.List<burp.api.montoya.core.Registration> registrations() { return java.util.List.copyOf(registrations); }
+
+    @Override
+    public boolean registerSettingsPanel(javax.swing.JComponent panel, java.util.Set<String> keywords) {
+        try {
+            registrations.add(api.userInterface().registerSettingsPanel(new burp.api.montoya.ui.settings.SettingsPanel() {
+                @Override public javax.swing.JComponent uiComponent() { return panel; }
+                @Override public java.util.Set<String> keywords() { return keywords; }
+            }));
+            return true;
+        } catch (RuntimeException | LinkageError e) { // older Burp without settings panels: keep the dialog
+            io.surfaceatlas.util.Log.info("Burp did not accept a settings panel (" + e.getClass().getSimpleName() + "); capture settings stay in a dialog");
+            return false;
+        }
+    }
+
+    @Override
+    public void openSettingsWindow() { api.userInterface().openSettingsWindow(); }
+
+    @Override
+    public String captureSettingsLocation() { return "Burp Settings → Extensions → " + io.surfaceatlas.Product.NAME; }
+
 
     static HttpRequest toBurp(HttpRecord r) {
         HttpService svc = HttpService.httpService(r.request.origin().host(), r.request.origin().port(),

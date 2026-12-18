@@ -1,6 +1,6 @@
 # BApp Store listing text
 
-**Name:** Surface Atlas
+**Name:** Surface Atlas – Attack Surface Mapper
 
 **Summary (one line):** Live, passive map of an application's endpoints with coverage tracking, offline OWASP test
 ideas and optional Burp AI analysis.
@@ -33,10 +33,12 @@ item.
   - HTML report, JSON, CSV, HAR, GraphML, Mermaid, SVG, PNG and PDF.
   - Redacted by default.
 
-Surface Atlas is local-first and passive. It never modifies, replays or scans traffic. It makes no network requests of
+Surface Atlas is local-first and passive. It never modifies, replays or scans traffic on its own. In Burp Professional
+it adds a passive check to Burp's scanner, so its configuration observations also appear as Burp issues. It makes no network requests of
 its own and keeps every project in a local SQLite file.
 
-**Community vs Professional:** everything works in Community except AI analysis, which needs Burp AI.
+**Community vs Professional:** everything works in Community except AI analysis, which needs Burp AI, and the scanner
+issues, which need Burp's scanner (in Community the same observations are shown in the Security tab).
 
 **Screenshots:** the test suite renders the views off-screen into `build/ui-preview/` (run `./gradlew test -Pgui`).
 Suggested images:

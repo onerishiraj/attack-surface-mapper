@@ -23,11 +23,15 @@ public final class AtlasUi implements Workspace.Host {
     private static final int MAX_WINDOWS = 4;
     private final UiContext ctx;
     private final Workspace tab;
+    private final io.surfaceatlas.ui.panels.CaptureSettingsPanel settingsPanel;
+    private final boolean settingsInHost;
     private final List<DetachedWindow> windows = new ArrayList<>();
     private boolean disposed;
 
     private AtlasUi(AtlasApp app, HostBridge host) {
         this.ctx = new UiContext(app, host);
+        this.settingsPanel = new io.surfaceatlas.ui.panels.CaptureSettingsPanel(ctx, true);
+        this.settingsInHost = host.registerSettingsPanel(settingsPanel, io.surfaceatlas.ui.panels.CaptureSettingsPanel.KEYWORDS);
         this.tab = newWorkspace(this, app.prefs().get("tab.view", "directory"));
         app.addListener(info -> SwingUtilities.invokeLater(this::projectSwitched));
     }
@@ -54,7 +58,7 @@ public final class AtlasUi implements Workspace.Host {
         v.add(c -> new io.surfaceatlas.ui.views.SequenceView(c));
         v.add(c -> new HierarchyView(c, HierarchyView.Kind.COVERAGE));
         v.add(c -> {
-            InventoryView iv = new InventoryView(c.model(), c.selection, c.theme());
+            InventoryView iv = new InventoryView(c.model(), c.selection, c.theme(), c::layout);
             iv.setRowMenu(id -> {
                 javax.swing.JPopupMenu p = new javax.swing.JPopupMenu();
                 p.add(AiMenu.analyze(c, iv.table(), id));
@@ -81,6 +85,7 @@ public final class AtlasUi implements Workspace.Host {
     private void projectSwitched() {
         if (disposed) return;
         ctx.selection.clear(this);
+        settingsPanel.reload(); // capture settings are per project
         ctx.actAs(null, null); // role ids are per project; the new project's capture pipeline starts unattributed
         ctx.refresher.modelChanged(java.util.EnumSet.of(io.surfaceatlas.model.ChangeKind.PROJECT), 0);
         windows.forEach(w -> w.setTitle(io.surfaceatlas.Product.NAME + " — " + (ctx.app.current() == null ? "map" : ctx.app.current().name())));
@@ -101,6 +106,7 @@ public final class AtlasUi implements Workspace.Host {
             @Override public void toggleFullscreen(Workspace f) { holder[0].toggleFullscreen(); }
             @Override public boolean isDetached() { return true; }
             @Override public void showCaptureSettings(Workspace f) { AtlasUi.this.showCaptureSettings(f); }
+            @Override public boolean captureSettingsButton() { return AtlasUi.this.captureSettingsButton(); }
             @Override public void showImport(Workspace f) { AtlasUi.this.showImport(f); }
             @Override public void showProjects(Workspace f) { AtlasUi.this.showProjects(f); }
             @Override public void showExport(Workspace f) { AtlasUi.this.showExport(f); }
@@ -132,7 +138,17 @@ public final class AtlasUi implements Workspace.Host {
     @Override public boolean isDetached() { return false; }
 
     @Override
+    public boolean captureSettingsButton() { return !settingsInHost; }
+
+    /** The panel shown in the host's settings window (test access). */
+    public io.surfaceatlas.ui.panels.CaptureSettingsPanel settingsPanel() { return settingsPanel; }
+
+    @Override
     public void showCaptureSettings(Workspace from) {
+        if (settingsInHost) { // the panel lives in the host's settings window
+            ctx.host.openSettingsWindow();
+            return;
+        }
         new CaptureSettingsDialog(SwingUtilities.getWindowAncestor(from), ctx).setVisible(true);
         ctx.refresher.flushNow();
     }

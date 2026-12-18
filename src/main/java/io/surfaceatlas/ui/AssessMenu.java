@@ -40,12 +40,16 @@ public final class AssessMenu {
     private final UiContext ctx;
     private final JComponent owner;
     private final Runnable onSnapshot;
+    /** Opens capture settings when they live in the host's settings window (no toolbar button then); else null. */
+    private Runnable captureSettings;
 
     public AssessMenu(UiContext ctx, JComponent owner, Runnable onSnapshot) {
         this.ctx = ctx;
         this.owner = owner;
         this.onSnapshot = onSnapshot;
     }
+
+    public void setCaptureSettings(Runnable open) { this.captureSettings = open; }
 
     public JButton button() {
         JButton[] b = new JButton[1];
@@ -54,7 +58,7 @@ public final class AssessMenu {
         return b[0];
     }
 
-    JPopupMenu menu() {
+    public JPopupMenu menu() {
         JPopupMenu p = new JPopupMenu();
         Recording active = ctx.model().read(() -> Recorder.active(ctx.model()));
         p.add(Ui.action("Acting as role…", "Label new live traffic with the role you are testing as", e -> actAs()));
@@ -71,6 +75,9 @@ public final class AssessMenu {
         p.addSeparator();
         p.add(Ui.action("Function groups and rules…", null, e -> new GroupsDialog(SwingUtilities.getWindowAncestor(owner), ctx).setVisible(true)));
         p.add(Ui.action("Roles and checklist…", null, e -> new RolesDialog(SwingUtilities.getWindowAncestor(owner), ctx).setVisible(true)));
+        if (captureSettings != null) {
+            p.add(Ui.action("Capture settings…", "Tools, scope and exclusions, in " + ctx.host.captureSettingsLocation(), e -> captureSettings.run()));
+        }
         p.addSeparator();
         String sel = ctx.selection.primary();
         boolean isEndpoint = sel != null && ctx.model().read(() -> ctx.model().endpoint(sel)) != null;

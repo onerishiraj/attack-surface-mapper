@@ -1,4 +1,4 @@
-# Surface Atlas
+# Surface Atlas – Attack Surface Mapper
 
 Surface Atlas is a Burp Suite extension for authorized security testing. It turns the traffic you browse, and the history and
 files you import, into a live visual map of the application. You get directory trees, mind maps, functional clusters,
@@ -6,15 +6,16 @@ workflow graphs and coverage heatmaps. It also tracks which endpoints you have t
 checklist items.
 
 It is **local-first and passive**:
-- It never sends, replays, modifies or scans traffic.
+- It never sends, replays, modifies or scans traffic. (In Burp Professional it also gives Burp's scanner a passive
+  check, which only reads the messages Burp is already auditing.)
 - It makes no network requests of its own. The one exception is AI analysis, which sends only after you review the
   exact text and press Send.
 - It has no telemetry.
 - Everything is stored in a per-project SQLite file on your machine.
 
 ## Quick start
-1. **Download** [`Surface-Atlas-1.1.0.jar`](https://github.com/onerishiraj/surface-atlas/releases/latest) from the
-   **Releases** page (under **Assets**).
+1. **Download** the latest [`Surface-Atlas-<version>.jar`](https://github.com/onerishiraj/attack-surface-mapper/releases/latest)
+   from the **Releases** page (under **Assets**).
 2. **Install:** in Burp, open **Extensions → Installed → Add**, choose type **Java**, and select the JAR. A **Surface Atlas**
    tab appears.
 3. **Add your target to Burp's scope:** **Target → Site map**, right-click the host → **Add to scope**.
@@ -41,8 +42,9 @@ Stuck? See the [Frequently asked questions](docs/user-guide.md#frequently-asked-
   - Directory tree, radial mind map, functional clusters, workflow graph and coverage heatmap.
   - Snapshot comparison.
   - Inventory, parameters, role access matrix and findings.
-- **Pop-out windows.** Up to four detachable full-screen windows over the same project. Selection is shared; each
-  window keeps its own filters and viewport.
+- **Pop-out windows.** Up to four detachable windows over the same project, each of which can go full screen. They
+  belong to Burp's main window, so they stay with Burp. Selection is shared; each window keeps its own filters and
+  viewport.
 - **Assessment tracking.**
   - Roles and an "acting as" role.
   - A workflow recorder.
@@ -66,7 +68,7 @@ Stuck? See the [Frequently asked questions](docs/user-guide.md#frequently-asked-
 1. Build the JAR (see Build) or take one you trust, and compare `shasum -a 256 Surface-Atlas-<version>.jar` with the
    `Surface-Atlas-<version>.jar.sha256` written next to it.
 2. In Burp, open **Extensions → Installed → Add**, choose type **Java**, then select the JAR.
-3. A **Surface Atlas** tab appears. Surface Atlas opens (or creates) a project under `~/.surface-atlas/projects/`.
+3. A **Surface Atlas – Attack Surface Mapper** tab appears. Surface Atlas opens (or creates) a project under `~/.surface-atlas/projects/`.
 
 Requirements: Burp Suite 2025.11 or newer (Community or Professional), on its bundled Java runtime. See
 [docs/compatibility.md](docs/compatibility.md) for what has been tested.

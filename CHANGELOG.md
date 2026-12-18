@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2.0
+Changes from the first BApp Store review:
+- **Name.** The extension is now called "Surface Atlas – Attack Surface Mapper" (extension list, tab and windows).
+- **Burp scanner issues (Professional).** Configuration observations that overlap Burp's passive checks (cookie
+  attributes, security headers, CORS, error and version disclosure, secrets in URLs, cleartext credentials, cacheable
+  sensitive responses) are raised as Burp scanner issues through a passive scan check. Community shows them in the
+  Security tab as before.
+- **Settings in Burp.** Capture settings moved to Burp's Settings window (Extensions), with Apply and Revert. The
+  toolbar button is gone.
+- **Streaming import.** Proxy history and the site map are processed item by item inside Burp's filter callbacks;
+  nothing is copied into a large array first.
+- **Responsiveness.** The Inventory table is built off the Swing thread; the endpoint picker filters after a 150 ms
+  pause in typing; the graph canvas reuses colours, strokes and paths between repaints.
+- **Pop-out windows** are modeless dialogs owned by Burp's main window, and can still go full screen.
+- **Empty map help.** The status bar counts out-of-scope requests and explains how to fix an empty scope.
+
 ## 1.1.0 — first public release
 - **Capture and import.**
   - Passive live capture through one Montoya HTTP handler: scope-aware, bounded and non-blocking.

@@ -84,6 +84,13 @@ public final class SecurityPanel extends JPanel {
         JPanel head = new JPanel(new io.surfaceatlas.ui.WrapLayout(FlowLayout.LEFT, 4, 2));
         head.add(Ui.muted("Test ideas – not findings. Derived offline from observed traffic; nothing is sent.", ctx.theme()));
         head.add(showDismissed);
+        if (ctx.host.professional()) {
+            javax.swing.JLabel scanner = Ui.muted("Configuration observations are also Burp scanner issues", ctx.theme());
+            scanner.setToolTipText("<html>In Burp Professional, cookie flags, security headers, CORS, error and version disclosure, secrets in URLs,<br>"
+                    + "cleartext credentials and cacheable sensitive responses are also reported as Burp scanner issues<br>"
+                    + "(Dashboard / Target → Issues) whenever Burp passively audits the traffic, for example in a scan or a live audit task.</html>");
+            head.add(scanner);
+        }
         mid.add(head, BorderLayout.NORTH);
         analysisText.setEditable(false);
         analysisText.setLineWrap(true);

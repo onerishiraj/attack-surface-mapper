@@ -35,6 +35,10 @@ import java.util.TreeMap;
  * inside {@code model.read()}. No Swing here, so they run on worker threads and in tests.
  */
 public final class Projections {
+    /** Shown when the project has no endpoints: the usual cause is an empty Burp target scope. */
+    public static final String EMPTY_PROJECT = "No endpoints yet. Add the target to Burp's target scope (Target → Scope), browse it "
+            + "through Burp, or use Import… for existing proxy history.";
+
     public interface TextMeasure {
         double width(String text);
 
@@ -125,7 +129,7 @@ public final class Projections {
         else TreeLayout.horizontal(s, tree);
         applyPinned(s, o.pinned);
         if (s.nodes.isEmpty()) s.emptyMessage = visible.isEmpty() && m.endpointCount() > 0
-                ? "No endpoints match the current filters." : "No endpoints yet. Browse the target through Burp or import history.";
+                ? "No endpoints match the current filters." : EMPTY_PROJECT;
         return new TreeResult(s, tree);
     }
 
@@ -455,7 +459,7 @@ public final class Projections {
         applyPinned(s, o.pinned);
         io.surfaceatlas.layout.ForceLayout.layout(s, new io.surfaceatlas.layout.ForceLayout.Options());
         if (s.nodes.isEmpty()) {
-            s.emptyMessage = m.endpointCount() == 0 ? "No endpoints yet. Browse the target through Burp or import history."
+            s.emptyMessage = m.endpointCount() == 0 ? EMPTY_PROJECT
                     : "No relations of the selected kinds between the filtered endpoints. Links, redirects and workflow steps "
                     + "appear as you browse; tick Referer or Temporal to include inferred relations.";
         }

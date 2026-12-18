@@ -47,6 +47,9 @@ public final class Workspace extends JPanel implements UiRefresher.Target, Selec
 
         void showCaptureSettings(Workspace from);
 
+        /** False when capture settings live in the host's settings window, so the toolbar has no button for them. */
+        default boolean captureSettingsButton() { return true; }
+
         void showImport(Workspace from);
 
         void showProjects(Workspace from);
@@ -96,6 +99,7 @@ public final class Workspace extends JPanel implements UiRefresher.Target, Selec
         for (Function<UiContext, View> f : viewFactories) {
             View v = f.apply(ctx);
             views.put(v.id(), v);
+            v.setCountsListener(() -> { if (v == active) updateStatus(); });
             viewArea.add(v.component(), v.id());
         }
 
@@ -112,10 +116,15 @@ public final class Workspace extends JPanel implements UiRefresher.Target, Selec
         });
         captureToggle.setToolTipText("Live capture of in-scope traffic from the selected Burp tools. " + io.surfaceatlas.Product.NAME + " never modifies or sends traffic.");
         leftCmd.add(captureToggle);
-        leftCmd.add(Ui.button("Capture settings…", "Tools, scope, exclusions and resource policy", e -> host.showCaptureSettings(this)));
+        if (host.captureSettingsButton()) {
+            leftCmd.add(Ui.button("Capture settings…", "Tools, scope, exclusions and resource policy", e -> host.showCaptureSettings(this)));
+        } else {
+            captureToggle.setToolTipText(captureToggle.getToolTipText() + " Tools, scope and exclusions: " + ctx.host.captureSettingsLocation() + ".");
+        }
         leftCmd.add(Ui.button("Import…", "Import Burp history, site map, issues or files", e -> host.showImport(this)));
         leftCmd.add(Ui.button("Export…", "Export the map or project (sensitive values redacted by default)", e -> host.showExport(this)));
         assess = new AssessMenu(ctx, this, () -> showView("compare"));
+        if (!host.captureSettingsButton()) assess.setCaptureSettings(() -> host.showCaptureSettings(this));
         leftCmd.add(assess.button());
         command.add(leftCmd, BorderLayout.WEST);
 
@@ -350,6 +359,11 @@ public final class Workspace extends JPanel implements UiRefresher.Target, Selec
     }
 
     public String assessStatusText() { return assessStatus.getText(); }
+
+    public AssessMenu assessMenu() { return assess; }
+
+    /** The bottom status line (test access). */
+    public String statusText() { return status.getText(); }
 
     private void updateStatus() {
         updateAssessStatus();

@@ -40,7 +40,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -329,10 +328,10 @@ public final class GraphCanvas extends JComponent {
         visible.sort(Comparator.comparingInt(n -> n.order));
         for (Scene.Node n : visible) paintNode(g, n);
         if (lasso != null) {
-            g.setColor(Theme.alpha(theme.select, 40));
+            g.setColor(PaintCache.alpha(theme.select, 40));
             g.fill(lasso);
             g.setColor(theme.select);
-            g.setStroke(new BasicStroke((float) (1 / scale)));
+            g.setStroke(PaintCache.plain((float) (1 / scale)));
             g.draw(lasso);
         }
         g.setTransform(saved);
@@ -350,12 +349,12 @@ public final class GraphCanvas extends JComponent {
     private void paintRegions(Graphics2D g, Rectangle2D view) {
         for (Scene.Region r : scene.regions) {
             if (!r.bounds().intersects(view)) continue;
-            Color c = new Color(r.color);
+            Color c = PaintCache.opaque(r.color);
             RoundRectangle2D rr = new RoundRectangle2D.Double(r.x, r.y, r.w, r.h, 14, 14);
-            g.setColor(Theme.alpha(c, theme.mode == Theme.Mode.LIGHT ? 26 : 34));
+            g.setColor(PaintCache.alpha(c, theme.mode == Theme.Mode.LIGHT ? 26 : 34));
             g.fill(rr);
-            g.setColor(Theme.alpha(c, 170));
-            g.setStroke(r.dashed ? dashed(1.4f) : new BasicStroke(1.4f));
+            g.setColor(PaintCache.alpha(c, 170));
+            g.setStroke(r.dashed ? dashed(1.4f) : PaintCache.plain(1.4f));
             g.draw(rr);
             if (scale > 0.12) {
                 g.setFont(bold.deriveFont(scale < 0.4 ? (float) (13 / Math.max(scale, 0.2)) : 13f));
@@ -367,7 +366,8 @@ public final class GraphCanvas extends JComponent {
 
     private void paintEdges(Graphics2D g, Set<String> visibleIds) {
         boolean anySelection = !highlighted.isEmpty();
-        Map<String, Path2D> batches = new LinkedHashMap<>();
+        paintNo++;
+        batchOrder.clear();
         List<Scene.Edge> emphasised = new ArrayList<>();
         for (Scene.Edge e : scene.edges) {
             if (!visibleIds.contains(e.from) && !visibleIds.contains(e.to)) continue;
@@ -379,16 +379,14 @@ public final class GraphCanvas extends JComponent {
                 emphasised.add(e);
                 continue;
             }
-            String key = e.type + "|" + e.style;
-            batches.computeIfAbsent(key, k -> new Path2D.Double()).append(edgeShape(e, a, b), false);
+            batch(e.type, e.style).path.append(edgeShape(e, a, b), false);
         }
         Composite c0 = g.getComposite();
         if (anySelection) g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.45f));
-        for (var en : batches.entrySet()) {
-            String[] k = en.getKey().split("\\|");
-            g.setColor(theme.edgeType(k[0]));
-            g.setStroke(stroke(Scene.EdgeStyle.valueOf(k[1]), "TREE".equals(k[0]) ? 1.1f : 1.5f));
-            g.draw(en.getValue());
+        for (Batch bt : batchOrder) {
+            g.setColor(theme.edgeType(bt.type));
+            g.setStroke(stroke(bt.style, "TREE".equals(bt.type) ? 1.1f : 1.5f));
+            g.draw(bt.path);
         }
         g.setComposite(c0);
         for (Scene.Edge e : scene.edges) {
@@ -396,7 +394,7 @@ public final class GraphCanvas extends JComponent {
             if (!visibleIds.contains(e.to) || scale < DOT_SCALE) continue;
             Scene.Node a = scene.node(e.from), b = scene.node(e.to);
             if (a == null || b == null) continue;
-            g.setColor(Theme.alpha(theme.edgeType(e.type), anySelection ? 110 : 230));
+            g.setColor(PaintCache.alpha(theme.edgeType(e.type), anySelection ? 110 : 230));
             arrow(g, e, a, b);
         }
         for (Scene.Edge e : emphasised) {
@@ -418,15 +416,40 @@ public final class GraphCanvas extends JComponent {
     private Stroke stroke(Scene.EdgeStyle style, float w) {
         // keep lines readable when zoomed out: world width grows as scale drops (capped)
         float sw = (float) (w / Math.min(1, Math.max(scale, 0.3)));
-        return switch (style) {
-            case DASHED -> new BasicStroke(sw, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 10, new float[]{6 * sw / w, 4 * sw / w}, 0);
-            case DOTTED -> new BasicStroke(sw, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10, new float[]{1.5f, 4 * sw / w}, 0);
-            default -> new BasicStroke(sw, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND);
-        };
+        return PaintCache.edge(style, sw, w);
     }
 
     private static Stroke dashed(float w) {
-        return new BasicStroke(w, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 10, new float[]{6, 4}, 0);
+        return PaintCache.dashed(w);
+    }
+
+    /** Reused edge batches: one path per (edge type, style), reset every paint instead of reallocated. */
+    private static final class Batch {
+        final String type;
+        final Scene.EdgeStyle style;
+        final Path2D.Double path = new Path2D.Double();
+        int paint = -1;
+
+        Batch(String type, Scene.EdgeStyle style) {
+            this.type = type;
+            this.style = style;
+        }
+    }
+
+    private final Map<String, java.util.EnumMap<Scene.EdgeStyle, Batch>> batchIndex = new java.util.HashMap<>();
+    private final List<Batch> batchOrder = new ArrayList<>();
+    private int paintNo;
+
+    /** The batch for this edge kind in the current paint; first use in a paint appends it to the draw order. */
+    private Batch batch(String type, Scene.EdgeStyle style) {
+        Batch b = batchIndex.computeIfAbsent(type, k -> new java.util.EnumMap<>(Scene.EdgeStyle.class))
+                .computeIfAbsent(style, k -> new Batch(type, style));
+        if (b.paint != paintNo) {
+            b.paint = paintNo;
+            b.path.reset();
+            batchOrder.add(b);
+        }
+        return b;
     }
 
     Shape edgeShape(Scene.Edge e, Scene.Node a, Scene.Node b) {
@@ -461,13 +484,16 @@ public final class GraphCanvas extends JComponent {
         return new double[]{c[0] + dx * s, c[1] + dy * s};
     }
 
+    private final Path2D.Double arrowPath = new Path2D.Double();
+
     private void arrow(Graphics2D g, Scene.Edge e, Scene.Node a, Scene.Node b) {
         double[] pa = pos(a), pb = pos(b);
         double[] q = control(pa, pb);
         double[] tip = boundary(b, pb, q);
         double ang = Math.atan2(tip[1] - q[1], tip[0] - q[0]);
         double len = 9 / Math.min(1, Math.max(scale, 0.3));
-        Path2D p = new Path2D.Double();
+        Path2D.Double p = arrowPath; // filled immediately, so one scratch path is reused per canvas
+        p.reset();
         p.moveTo(tip[0], tip[1]);
         p.lineTo(tip[0] - len * Math.cos(ang - 0.4), tip[1] - len * Math.sin(ang - 0.4));
         p.lineTo(tip[0] - len * Math.cos(ang + 0.4), tip[1] - len * Math.sin(ang + 0.4));
@@ -486,13 +512,13 @@ public final class GraphCanvas extends JComponent {
         boolean prim = primary != null && (primary.equals(n.id) || primary.equals(n.refId));
         Color methodColor = n.method == null ? theme.muted : theme.method(n.method);
         if (scale < DOT_SCALE) {
-            g.setColor(sel ? theme.select : n.fill >= 0 ? new Color(n.fill) : n.kind == Scene.NodeKind.ENDPOINT ? methodColor : theme.muted);
+            g.setColor(sel ? theme.select : n.fill >= 0 ? PaintCache.opaque(n.fill) : n.kind == Scene.NodeKind.ENDPOINT ? methodColor : theme.muted);
             double r = Math.max(4 / scale, Math.min(n.w, n.h) * 0.6);
             g.fill(new Rectangle2D.Double(p[0] - r / 2, p[1] - r / 2, r, r));
             return;
         }
         RoundRectangle2D box = new RoundRectangle2D.Double(x, y, n.w, n.h, 8, 8);
-        Color fill = n.fill >= 0 ? new Color(n.fill) : switch (n.kind) {
+        Color fill = n.fill >= 0 ? PaintCache.opaque(n.fill) : switch (n.kind) {
             case ORIGIN -> theme.raised;
             case FOLDER -> theme.panel;
             default -> theme.raised;
@@ -508,12 +534,12 @@ public final class GraphCanvas extends JComponent {
             g.fill(new RoundRectangle2D.Double(x, y, 4, n.h, 4, 4));
         }
         float ow = sel ? 2.2f : 1f;
-        g.setStroke(n.dashedOutline ? dashed(ow) : new BasicStroke(ow));
+        g.setStroke(n.dashedOutline ? dashed(ow) : PaintCache.plain(ow));
         g.setColor(sel ? theme.select : n == hover ? theme.ink : theme.line);
         g.draw(box);
         if (prim) {
-            g.setStroke(new BasicStroke(1f));
-            g.setColor(Theme.alpha(theme.select, 120));
+            g.setStroke(PaintCache.plain(1f));
+            g.setColor(PaintCache.alpha(theme.select, 120));
             g.draw(new RoundRectangle2D.Double(x - 3, y - 3, n.w + 6, n.h + 6, 11, 11));
         }
         if (n.flagged) {
@@ -554,7 +580,7 @@ public final class GraphCanvas extends JComponent {
                 g.drawString(tail, (float) (right - tw), (float) cy);
             } else {
                 RoundRectangle2D pill = new RoundRectangle2D.Double(right - tw - 8, p[1] - 8, tw + 10, 16, 16, 16);
-                g.setColor(Theme.alpha(theme.ink, 30));
+                g.setColor(PaintCache.alpha(theme.ink, 30));
                 g.fill(pill);
                 g.setColor(text);
                 g.drawString(tail, (float) (right - tw - 3), (float) (p[1] + 4));
@@ -585,10 +611,10 @@ public final class GraphCanvas extends JComponent {
         if (minimapCache == null) {
             BufferedImage img = new BufferedImage(r.width, r.height, BufferedImage.TYPE_INT_ARGB);
             Graphics2D mg = img.createGraphics();
-            mg.setColor(Theme.alpha(theme.panel, 235));
+            mg.setColor(PaintCache.alpha(theme.panel, 235));
             mg.fillRoundRect(0, 0, r.width, r.height, 8, 8);
             for (Scene.Region reg : scene.regions) {
-                mg.setColor(Theme.alpha(new Color(reg.color), 90));
+                mg.setColor(PaintCache.alpha(PaintCache.opaque(reg.color), 90));
                 mg.fill(new Rectangle2D.Double(5 + (reg.x - b.getX()) * s, 5 + (reg.y - b.getY()) * s, reg.w * s, reg.h * s));
             }
             for (Scene.Node n : scene.nodes) {
@@ -604,7 +630,7 @@ public final class GraphCanvas extends JComponent {
         Rectangle2D v = visibleWorld();
         Rectangle2D vr = new Rectangle2D.Double(r.x + 5 + (v.getX() - b.getX()) * s, r.y + 5 + (v.getY() - b.getY()) * s,
                 v.getWidth() * s, v.getHeight() * s).createIntersection(r);
-        g.setColor(Theme.alpha(theme.select, 50));
+        g.setColor(PaintCache.alpha(theme.select, 50));
         g.fill(vr);
         g.setColor(theme.select);
         g.draw(vr);
@@ -634,7 +660,7 @@ public final class GraphCanvas extends JComponent {
         if (styles.contains("DASHED")) rows.add(new String[]{"note", "Dashed line: heuristic or low-confidence relation"});
         rows.add(new String[]{"note", "Red dot: open finding · ★ bookmarked"});
         int lh = 18, w = 330, h = rows.size() * lh + 16;
-        g.setColor(Theme.alpha(theme.panel, 240));
+        g.setColor(PaintCache.alpha(theme.panel, 240));
         g.fillRoundRect(10, 10, w, h, 8, 8);
         g.setColor(theme.line);
         g.drawRoundRect(10, 10, w, h, 8, 8);
@@ -651,7 +677,7 @@ public final class GraphCanvas extends JComponent {
                 case "edge" -> {
                     g.setColor(theme.edgeType(r[1]));
                     boolean heur = r[1].equals("REFERER") || r[1].equals("TEMPORAL");
-                    g.setStroke(heur ? dashed(2f) : new BasicStroke(2f));
+                    g.setStroke(heur ? dashed(2f) : PaintCache.plain(2f));
                     g.drawLine(18, y - 4, 32, y - 4);
                     g.setColor(theme.ink);
                     g.drawString(edgeLabel(r[1]), 38, y);

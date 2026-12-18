@@ -38,5 +38,8 @@ public interface View {
     /** Current visible-item count / total item count for the status bar. */
     default String counts() { return ""; }
 
+    /** Views that build their rows in the background call this listener (on the EDT) when {@link #counts()} changes. */
+    default void setCountsListener(Runnable listener) {}
+
     default void dispose() {}
 }

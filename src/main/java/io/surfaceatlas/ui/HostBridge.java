@@ -48,6 +48,18 @@ public interface HostBridge {
     /** AI providers the host offers (Burp AI inside Burp, plus any configured external ones). */
     default java.util.List<io.surfaceatlas.ai.AiProvider> aiProviders() { return java.util.List.of(); }
 
+    /** Where the user finds capture settings, as shown in hints (plain text; callers escape it). */
+    default String captureSettingsLocation() { return "Capture settings…"; }
+
+    /**
+     * Offers the capture-settings panel to the host's own settings UI. Returns true when the host shows it there
+     * (Burp's Settings window), in which case the toolbar has no separate settings button; false keeps the dialog.
+     */
+    default boolean registerSettingsPanel(javax.swing.JComponent panel, java.util.Set<String> keywords) { return false; }
+
+    /** Opens the host's settings window, where a panel registered above lives. */
+    default void openSettingsWindow() {}
+
 
     /** Burp history/site-map source; null outside Burp. */
     io.surfaceatlas.capture.HistorySource history();

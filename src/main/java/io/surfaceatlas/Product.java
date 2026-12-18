@@ -7,7 +7,7 @@ import java.util.Set;
  */
 public final class Product {
     /** Display name used in Burp, window titles, dialogs, logs and reports. */
-    public static final String NAME = "Surface Atlas";
+    public static final String NAME = "Surface Atlas \u2013 Attack Surface Mapper";
     /** Lower-case identifier for thread names, temp files and the default home folder. */
     public static final String SLUG = "surface-atlas";
     /** Folder under the user's home that holds projects, logs and preferences. */

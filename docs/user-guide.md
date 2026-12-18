@@ -3,11 +3,12 @@
 New to Surface Atlas? Start with the [Frequently asked questions](#frequently-asked-questions) at the end of this guide.
 
 ## 1. Start a project
-Open the **Surface Atlas** tab. Use **Projects…** to create one project per assessment, then open, rename, back up or delete
+Open the **Surface Atlas – Attack Surface Mapper** tab. Use **Projects…** to create one project per assessment, then open, rename, back up or delete
 projects. Every project is a separate local database.
 
 ## 2. Decide what to capture
-**Capture settings…** controls:
+Capture settings are in Burp's own **Settings** window: choose **Assess ▾ → Capture settings…** in the Surface Atlas tab
+(or open Burp's **Settings** and go to **Extensions**, or type *capture* in the Settings search box). Each project has its own settings; change them and press **Apply**. They control:
 - the tools to listen to (Proxy by default);
 - scope: Burp's target scope or a domain list, plus exclusions;
 - static assets: keep everything, keep them as metadata only (no bodies), or don't record them;
@@ -49,7 +50,7 @@ actually request them.
   - `M` toggles the minimap and `L` the legend.
   - Alt+1…9 switch views.
 - **Pop out** (Ctrl+Shift+D) opens the map in its own window. You can have up to four, each with its own filters, and
-  F11 toggles full screen.
+  F11 toggles full screen. Pop-out windows belong to Burp's main window, so they stay with Burp when you switch apps.
 
 **Inspecting an endpoint.** Select it to see it in the inspector:
 - *Overview*: what was observed.
@@ -88,6 +89,11 @@ Surface Atlas reads the traffic it has already captured and suggests what to tes
   - configuration: security headers, verbose errors, version disclosure, secrets in URLs, cleartext HTTP, cacheable
     sensitive responses;
   - GraphQL and sensitive business flows.
+
+In Burp Professional, the configuration observations (cookie attributes, security headers, CORS, error and version
+disclosure, secrets in URLs, cleartext credentials, cacheable sensitive responses) are also raised as Burp scanner
+issues whenever Burp passively audits the traffic. They stay in the Security tab as well, so both editions show the
+same ideas.
 
 Each idea explains *why this endpoint* (the observations behind it) and *what to try*. The **Signal** column says how
 strongly the traffic points at the idea; it is not a likelihood of vulnerability.
@@ -176,9 +182,9 @@ New to Surface Atlas? Here are answers to the questions people most often ask wh
 ### Getting started
 
 **Which file do I download, and from where?**
-Download `Surface-Atlas-1.1.0.jar` from the **Releases** page of the GitHub repository (under **Assets**). This is the
-only file you need. The `.sha256` file next to it lets you check the download wasn't damaged or altered:
-`shasum -a 256 Surface-Atlas-1.1.0.jar` should print the same value.
+Download the latest `Surface-Atlas-<version>.jar` (for example `Surface-Atlas-1.2.0.jar`) from the **Releases** page of
+the GitHub repository (under **Assets**). This is the only file you need. The `.sha256` file next to it lets you check
+the download wasn't damaged or altered: `shasum -a 256 Surface-Atlas-<version>.jar` should print the same value.
 
 **Does it work in Burp Suite Community Edition?**
 Yes. Everything works in Community except **AI analysis**, which needs Burp Suite Professional with Burp AI. Burp's
@@ -186,7 +192,7 @@ Yes. Everything works in Community except **AI analysis**, which needs Burp Suit
 yourself through Burp.
 
 **I installed it. Where is it?**
-Look for the **Surface Atlas** tab along the top of Burp, next to tabs like Proxy and Target. If it isn't there, open
+Look for the **Surface Atlas – Attack Surface Mapper** tab along the top of Burp, next to tabs like Proxy and Target. If it isn't there, open
 **Extensions → Installed**, check Surface Atlas is listed and ticked, and look at its **Errors** tab.
 
 ### If it isn't working
@@ -196,8 +202,8 @@ Almost always because your target isn't in **Burp's target scope** yet. Surface 
 never stores traffic from other sites you visit. In Burp, go to **Target → Site map**, right-click your target's host
 and choose **Add to scope**, then browse the site again. Other possible reasons:
 - capture is paused: the button shows **❚❚ Capture paused**; click it to resume;
-- the traffic came from a Burp tool that isn't selected in **Capture settings… → Tools** (only **Proxy** is selected at
-  first);
+- the traffic came from a Burp tool that isn't ticked under **Capture from Burp tools** in the capture settings
+  (Burp **Settings → Extensions**; only **Proxy** and **Repeater** are ticked at first);
 - the traffic was sent before Surface Atlas was installed; see the next question.
 
 **I browsed the site before installing Surface Atlas. Is that traffic lost?**
@@ -245,13 +251,15 @@ separate file, so data never mixes.
 
 **How do I capture only a fresh crawl, without my old scans or attack traffic?** *(Burp Professional)*
 1. Create a new project: **Projects… → New…**.
-2. Open **Capture settings… → Tools**, tick **Scanner** (Burp sends crawler traffic under its Scanner tool), and untick
-   **Proxy** if you don't want your own browsing included.
+2. In the capture settings (Burp **Settings → Extensions**), under **Capture from Burp tools**, tick **Scanner** (Burp
+   sends crawler traffic under its Scanner tool), untick **Proxy** if you don't want your own browsing included, and
+   press **Apply**.
 3. Make sure your target is in Burp's scope.
 4. In Burp, choose **New scan** and the scan type **Crawl**: not "Crawl and audit" (which sends attack payloads) and not
    "New live task".
 5. Don't use **Import…**. That is what would bring in your old scans.
-6. When the crawl finishes, untick **Scanner** again, so later audit scans don't flow into this project.
+6. When the crawl finishes, untick **Scanner** again and press **Apply**, so later audit scans don't flow into this
+   project.
 
 Tip: set up Surface Atlas **before** you start the scan. If you start a scan first and then pause it, resuming won't resend
 the requests already made; use **Scan again** to start from the beginning.
@@ -261,7 +269,15 @@ the requests already made; use **Scan again** to start from the beginning.
 **Will Surface Atlas attack my target or send requests to it?**
 No. It only watches traffic that passes through Burp and reads what Burp has already stored. It never sends, repeats,
 changes or scans anything. The only thing it ever sends is an AI analysis, and only after you've seen exactly what
-will be sent and pressed **Send**.
+will be sent and pressed **Send**. In Burp Professional it also adds a passive check to Burp's scanner; that check
+only reads the messages Burp is already auditing and sends nothing either.
+
+**In Burp Professional, why do some observations also appear as Burp scanner issues?**
+Some of the Security tab's configuration observations overlap with what Burp's scanner reports: cookie attributes,
+missing security headers, CORS, error and version disclosure, secrets in URLs, cleartext credentials and cacheable
+sensitive responses. In Professional, Surface Atlas reports these as Burp scanner issues too (in **Dashboard** and
+**Target → Issues**) whenever Burp passively audits the traffic, for example during a scan or a live audit task. Burp
+Community has no scanner, so there they appear only in the Security tab.
 
 **Where is my data stored?**
 On your own computer, in the `.surface-atlas` folder in your home folder. Each project is a local database that only your

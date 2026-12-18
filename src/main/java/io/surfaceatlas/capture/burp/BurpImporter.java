@@ -38,26 +38,39 @@ public final class BurpImporter implements HistorySource {
 
     @Override
     public Preview preview(ScopeCheck scope, int maxBody) {
-        int pt = 0, pin = 0, pnr = 0, st = 0, sin = 0, snr = 0;
-        long bytes = 0;
+        // Counted inside Burp's filter callbacks, which always answer false: Burp never builds a result list.
+        int[] c = new int[6]; // proxy total, in scope, no response; site map total, in scope, no response
+        long[] bytes = {0};
         TreeSet<String> origins = new TreeSet<>();
-        for (ProxyHttpRequestResponse p : api.proxy().history()) {
-            pt++;
-            Origin o = BurpMessages.origin(p.httpService());
-            if (!scope.inScope(o, p.finalRequest().path())) continue;
-            pin++;
-            if (!p.hasResponse()) pnr++;
-            if (origins.size() < 200) origins.add(o.label());
-            bytes += Math.min(maxBody, p.finalRequest().body().length()) + (p.hasResponse() ? Math.min(maxBody, p.response().body().length()) : 0) + 600;
-        }
-        for (HttpRequestResponse rr : api.siteMap().requestResponses()) {
-            st++;
-            Origin o = BurpMessages.origin(rr.httpService());
-            if (!scope.inScope(o, rr.request().path())) continue;
-            sin++;
-            if (!rr.hasResponse()) snr++;
-            if (origins.size() < 200) origins.add(o.label());
-        }
+        api.proxy().history(p -> {
+            try {
+                c[0]++;
+                Origin o = BurpMessages.origin(p.httpService());
+                if (!scope.inScope(o, p.finalRequest().path())) return false;
+                c[1]++;
+                if (!p.hasResponse()) c[2]++;
+                if (origins.size() < 200) origins.add(o.label());
+                bytes[0] += Math.min(maxBody, p.finalRequest().body().length()) + (p.hasResponse() ? Math.min(maxBody, p.response().body().length()) : 0) + 600;
+            } catch (RuntimeException ex) {
+                skipped("preview", ex);
+            }
+            return false;
+        });
+        api.siteMap().requestResponses(node -> {
+            try {
+                HttpRequestResponse rr = node.requestResponse();
+                if (rr == null) return false;
+                c[3]++;
+                Origin o = BurpMessages.origin(rr.httpService());
+                if (!scope.inScope(o, rr.request().path())) return false;
+                c[4]++;
+                if (!rr.hasResponse()) c[5]++;
+                if (origins.size() < 200) origins.add(o.label());
+            } catch (RuntimeException ex) {
+                skipped("preview", ex);
+            }
+            return false;
+        });
         int issues = 0;
         String note;
         try {
@@ -66,56 +79,64 @@ public final class BurpImporter implements HistorySource {
         } catch (RuntimeException e) {
             note = "Audit issues not available in this Burp edition";
         }
-        return new Preview(pt, pin, pnr, st, sin, snr, issues, note, List.copyOf(origins), bytes / 3); // gzip ≈ 1/3
+        return new Preview(c[0], c[1], c[2], c[3], c[4], c[5], issues, note, List.copyOf(origins), bytes[0] / 3); // gzip ≈ 1/3
     }
 
+    /**
+     * Streams Proxy history and the site map. Each item is handled inside Burp's own filter callback and the callback
+     * always answers {@code false}, so Burp never materialises a result list and this import never holds more than
+     * the item in hand: its bytes are copied (bounded by {@code maxBody}) into our own record and the Burp object is
+     * dropped. Progress is a running count because the total is not known up front.
+     */
     @Override
     public Result run(Options o, RecordImporter sink, ProjectModel model, ScopeCheck scope, ImportProgress progress) {
         String note = null;
         if (o.proxyHistory()) {
-            // Walk a private array and drop each Burp message as soon as it is copied, so memory held by this import
-            // stays bounded by one item (records are copied into our own bytes; no Montoya object is kept).
-            Object[] hist = api.proxy().history().toArray();
-            int total = hist.length;
-            for (int i = 0; i < total; i++) {
-                ProxyHttpRequestResponse p = (ProxyHttpRequestResponse) hist[i];
-                hist[i] = null;
-                if (progress.cancelled()) return new Result(sink.finish(), 0, true, "Cancelled during Proxy history");
-                if ((i + 1) % 200 == 0) progress.report(i + 1, total, "Proxy history");
-                Origin origin = BurpMessages.origin(p.httpService());
-                if (o.inScopeOnly() && !scope.inScope(origin, p.finalRequest().path())) {
-                    sink.counts();
-                    continue;
+            long[] n = {0};
+            api.proxy().history(p -> {
+                if (progress.cancelled()) return false;
+                try {
+                    if (++n[0] % 200 == 0) progress.report(n[0], -1, "Proxy history");
+                    Origin origin = BurpMessages.origin(p.httpService());
+                    if (o.inScopeOnly() && !scope.inScope(origin, p.finalRequest().path())) return false;
+                    Instant t = p.time() == null ? Instant.now() : p.time().toInstant();
+                    sink.add(BurpMessages.record(Provenance.BURP_PROXY_HISTORY, p.httpService(), p.finalRequest(),
+                            p.hasResponse() ? p.response() : null, t, p.timingData(), "proxy:" + p.id(), o.maxBody()));
+                } catch (RuntimeException ex) {
+                    skipped("Proxy history", ex);
                 }
-                Instant t = p.time() == null ? Instant.now() : p.time().toInstant();
-                HttpRecord r = BurpMessages.record(Provenance.BURP_PROXY_HISTORY, p.httpService(), p.finalRequest(),
-                        p.hasResponse() ? p.response() : null, t, p.timingData(), "proxy:" + p.id(), o.maxBody());
-                sink.add(r);
-            }
-            progress.report(total, total, "Proxy history");
+                return false;
+            });
+            if (progress.cancelled()) return new Result(sink.finish(), 0, true, "Cancelled during Proxy history");
+            progress.report(n[0], n[0], "Proxy history");
         }
         if (o.siteMap()) {
-            Object[] items = api.siteMap().requestResponses().toArray();
-            int total = items.length;
+            long[] n = {0};
             Instant now = Instant.now();
-            for (int i = 0; i < total; i++) {
-                HttpRequestResponse rr = (HttpRequestResponse) items[i];
-                items[i] = null;
-                if (progress.cancelled()) return new Result(sink.finish(), 0, true, "Cancelled during site map");
-                if ((i + 1) % 200 == 0) progress.report(i + 1, total, "Site map");
-                Origin origin = BurpMessages.origin(rr.httpService());
-                String path = rr.request().path();
-                if (o.inScopeOnly() && !scope.inScope(origin, path)) continue;
-                Instant t = rr.timingData().map(td -> td.timeRequestSent() == null ? now : td.timeRequestSent().toInstant()).orElse(now);
-                if (rr.hasResponse()) {
-                    sink.add(BurpMessages.record(Provenance.BURP_SITE_MAP, rr.httpService(), rr.request(), rr.response(), t,
-                            rr.timingData().orElse(null), null, o.maxBody()));
-                } else {
-                    sink.addReference(origin, rr.request().method(), path, false, EvidenceLevel.REFERENCED, Provenance.BURP_SITE_MAP,
-                            t.toEpochMilli());
+            api.siteMap().requestResponses(node -> {
+                if (progress.cancelled()) return false;
+                try {
+                    HttpRequestResponse rr = node.requestResponse();
+                    if (rr == null) return false;
+                    if (++n[0] % 200 == 0) progress.report(n[0], -1, "Site map");
+                    Origin origin = BurpMessages.origin(rr.httpService());
+                    String path = rr.request().path();
+                    if (o.inScopeOnly() && !scope.inScope(origin, path)) return false;
+                    Instant t = rr.timingData().map(td -> td.timeRequestSent() == null ? now : td.timeRequestSent().toInstant()).orElse(now);
+                    if (rr.hasResponse()) {
+                        sink.add(BurpMessages.record(Provenance.BURP_SITE_MAP, rr.httpService(), rr.request(), rr.response(), t,
+                                rr.timingData().orElse(null), null, o.maxBody()));
+                    } else {
+                        sink.addReference(origin, rr.request().method(), path, false, EvidenceLevel.REFERENCED, Provenance.BURP_SITE_MAP,
+                                t.toEpochMilli());
+                    }
+                } catch (RuntimeException ex) {
+                    skipped("Site map", ex);
                 }
-            }
-            progress.report(total, total, "Site map");
+                return false;
+            });
+            if (progress.cancelled()) return new Result(sink.finish(), 0, true, "Cancelled during site map");
+            progress.report(n[0], n[0], "Site map");
         }
         var counts = sink.finish();
         int issues = 0;
@@ -127,6 +148,13 @@ public final class BurpImporter implements HistorySource {
             }
         }
         return new Result(counts, issues, false, note);
+    }
+
+    private int skippedItems;
+
+    /** One unreadable item never stops an import: it is skipped, and the first few are logged with their stack trace. */
+    private void skipped(String phase, RuntimeException ex) {
+        if (++skippedItems <= 3) io.surfaceatlas.util.Log.error(phase + ": skipped an item that could not be read", ex);
     }
 
     private int importIssues(ProjectModel model, ScopeCheck scope, boolean inScopeOnly, ImportProgress progress) {

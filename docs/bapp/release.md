@@ -1,22 +1,22 @@
 # Release steps (done by the author)
 
-1. Create a **public** GitHub repository `surface-atlas` under your account. Do not fork anything.
+1. Create a **public** GitHub repository `attack-surface-mapper` under your account. Do not fork anything.
 2. Push this repository to it:
    ```
-   git remote add github https://github.com/onerishiraj/surface-atlas.git
+   git remote add github https://github.com/onerishiraj/attack-surface-mapper.git
    git push -u github main
    ```
 3. Build and record the hash:
    ```
    export JAVA_HOME=/path/to/jdk-21
    ./gradlew clean test jar
-   shasum -a 256 build/libs/Surface-Atlas-1.1.0.jar
+   shasum -a 256 build/libs/Surface-Atlas-<version>.jar
    ```
 4. Tag and release:
    ```
-   git tag -a v1.1.0 -m "Surface Atlas 1.1.0"
-   git push github v1.1.0
+   git tag -a v<version> -m "Surface Atlas <version>"
+   git push github v<version>
    ```
-   Then create a GitHub release for `v1.1.0` and attach `Surface-Atlas-1.1.0.jar` and its `.sha256`.
+   Then create a GitHub release for `v<version>` and attach `Surface-Atlas-<version>.jar` and its `.sha256`.
 5. Run `pre-submit-checklist.md`.
 6. File the submission issue as described in `submission.md`.

@@ -5,14 +5,13 @@ The repository must be public, must be the original (not a fork), and must build
 
 | Form field | Value |
 |---|---|
-| Title (extension name) | Surface Atlas |
-| Extension URL | https://github.com/onerishiraj/surface-atlas |
-| Version | 1.1.0 |
+| Title (extension name) | Surface Atlas – Attack Surface Mapper |
+| Extension URL | https://github.com/onerishiraj/attack-surface-mapper |
+| Version | 1.2.0 |
 | Author display name | Rishikesh Kumar |
 | Public contact (optional) | GitHub: @onerishiraj (or leave empty) |
 | EULA permission | Tick: grants PortSwigger permission to distribute the extension |
 | Read the requirements | Tick |
 
 **Short note for reviewers (optional):** see `docs/bapp/compliance.md`. It maps every acceptance criterion to the
-implementation and tests. One design choice to flag: pop-out windows are top-level frames, so they can go full screen
-and move to a second monitor (criterion 10).
+implementation and tests. Version 1.2.0 addresses the first review: see `CHANGELOG.md`.

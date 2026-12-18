@@ -19,7 +19,8 @@ import java.util.Locale;
 
 /** Searchable endpoint chooser. */
 public final class EndpointPicker extends JDialog {
-    private record Item(String id, String text) {
+    private record Item(String id, String text, String lower) {
+        static Item of(String id, String text) { return new Item(id, text, text.toLowerCase(Locale.ROOT)); }
         @Override public String toString() { return text; }
     }
 
@@ -27,20 +28,29 @@ public final class EndpointPicker extends JDialog {
     private final DefaultListModel<Item> shown = new DefaultListModel<>();
     private final JList<Item> list = new JList<>(shown);
     private String result;
+    /** Filtering waits until typing pauses, like the workspace search field, so large projects don't lag. */
+    static final int DEBOUNCE_MS = 150;
+    private final javax.swing.Timer debounce;
+    private int filterRuns;
 
     public EndpointPicker(Window owner, UiContext ctx, String title) {
         super(io.surfaceatlas.ui.Ui.owner(owner, ctx), title, ModalityType.APPLICATION_MODAL);
         all = ctx.model().read(() -> ctx.model().endpoints().stream()
                 .sorted(java.util.Comparator.comparing((Endpoint e) -> e.origin().label()).thenComparing(Endpoint::displayPath))
-                .map(e -> new Item(e.id(), e.method() + "  " + e.origin().label() + e.displayPath())).toList());
+                .map(e -> Item.of(e.id(), e.method() + "  " + e.origin().label() + e.displayPath())).toList());
         JTextField q = new JTextField();
         q.getAccessibleContext().setAccessibleName("Filter endpoints");
+        debounce = new javax.swing.Timer(DEBOUNCE_MS, e -> filter(q.getText()));
+        debounce.setRepeats(false);
         q.getDocument().addDocumentListener(new DocumentListener() {
-            public void insertUpdate(DocumentEvent e) { filter(q.getText()); }
-            public void removeUpdate(DocumentEvent e) { filter(q.getText()); }
-            public void changedUpdate(DocumentEvent e) { filter(q.getText()); }
+            public void insertUpdate(DocumentEvent e) { debounce.restart(); }
+            public void removeUpdate(DocumentEvent e) { debounce.restart(); }
+            public void changedUpdate(DocumentEvent e) { debounce.restart(); }
         });
-        q.addActionListener(e -> { if (!shown.isEmpty()) { list.setSelectedIndex(0); choose(); } });
+        q.addActionListener(e -> {
+            if (debounce.isRunning()) { debounce.stop(); filter(q.getText()); } // Enter acts on what was typed
+            if (!shown.isEmpty()) { list.setSelectedIndex(0); choose(); }
+        });
         list.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -67,11 +77,12 @@ public final class EndpointPicker extends JDialog {
     }
 
     private void filter(String q) {
+        filterRuns++;
         String s = q.toLowerCase(Locale.ROOT).strip();
         shown.clear();
         int n = 0;
         for (Item i : all) {
-            if (s.isEmpty() || i.text().toLowerCase(Locale.ROOT).contains(s)) {
+            if (s.isEmpty() || i.lower().contains(s)) {
                 shown.addElement(i);
                 if (++n >= 2000) break;
             }
@@ -87,4 +98,14 @@ public final class EndpointPicker extends JDialog {
     }
 
     public String result() { return result; }
+
+    @Override
+    public void dispose() {
+        debounce.stop();
+        super.dispose();
+    }
+
+    /** For tests: how many times the list was filtered, and how many items are shown. */
+    int filterRuns() { return filterRuns; }
+    int shownCount() { return shown.size(); }
 }

@@ -19,7 +19,7 @@ public final class CaptureStats {
     public volatile String lastError;
 
     public String summary() {
-        return "seen " + seen + " · recorded " + processed + " · pending " + pending + " · queue " + queueDepth
+        return "seen " + seen + " · recorded " + processed + " · out of scope " + outOfScope + " · pending " + pending + " · queue " + queueDepth
                 + " · dropped " + dropped + " · no response " + noResponse;
     }
 }

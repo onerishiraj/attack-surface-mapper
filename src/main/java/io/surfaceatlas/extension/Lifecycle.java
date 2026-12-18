@@ -43,11 +43,32 @@ public final class Lifecycle {
         }
         BurpHttpObserver observer = new BurpHttpObserver(app::pipeline, app::captureSettings, app::scope);
         registrations.add(api.http().registerHttpHandler(observer));
-        BurpBridge bridge = new BurpBridge(api, version.edition() == BurpSuiteEdition.PROFESSIONAL, app.prefs());
+        boolean pro = version.edition() == BurpSuiteEdition.PROFESSIONAL;
+        registerScannerIssues(pro);
+        BurpBridge bridge = new BurpBridge(api, pro, app.prefs());
         ui = AtlasUi.create(app, bridge);
+        registrations.addAll(bridge.registrations()); // the capture settings panel in Burp's Settings window
         registrations.add(api.userInterface().registerSuiteTab(io.surfaceatlas.Product.NAME, ui.suiteTab()));
         Log.info(io.surfaceatlas.Product.NAME + " ready: capture " + (app.captureSettings().paused() ? "paused" : "active") + ", scope mode "
                 + app.captureSettings().scopeMode());
+    }
+
+    /**
+     * Professional: the configuration observations that overlap Burp's passive checks are also raised as Burp scanner
+     * issues whenever Burp passively audits a message. Community has no scanner, so they stay in the Security tab only.
+     */
+    private void registerScannerIssues(boolean pro) {
+        if (!pro) {
+            Log.info("Burp Community: configuration observations are shown in the Security tab (this edition has no scanner)");
+            return;
+        }
+        try {
+            registrations.add(api.scanner().registerPassiveScanCheck(new PassiveObservationCheck(),
+                    burp.api.montoya.scanner.scancheck.ScanCheckType.PER_REQUEST));
+            Log.info("Configuration observations are also reported as Burp scanner issues when Burp passively audits traffic");
+        } catch (RuntimeException | LinkageError e) {
+            Log.info("Burp did not accept the passive scan check (" + e.getClass().getSimpleName() + "); observations stay in the Security tab");
+        }
     }
 
     public void shutdown() {
