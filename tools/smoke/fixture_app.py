@@ -1,4 +1,4 @@
-"""Synthetic test application for Surface Atlas – Attack Surface Mapper smoke tests (localhost only, fake data)."""
+"""Synthetic test application for Attack Surface Mapper smoke tests (localhost only, fake data)."""
 import json, re, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 

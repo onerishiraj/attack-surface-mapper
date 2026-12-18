@@ -1,1 +1,1 @@
-rootProject.name = "surface-atlas"
+rootProject.name = "attack-surface-mapper"

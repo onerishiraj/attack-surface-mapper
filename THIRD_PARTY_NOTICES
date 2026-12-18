@@ -1,4 +1,4 @@
-Surface Atlas bundles the following third-party components. Burp Suite and the Montoya API are NOT bundled
+Attack Surface Mapper bundles the following third-party components. Burp Suite and the Montoya API are NOT bundled
 (Montoya is a compile-only dependency supplied by Burp at runtime).
 
 - sqlite-jdbc (org.xerial:sqlite-jdbc 3.55.0.0) — Apache License 2.0. Includes SQLite (public domain).
@@ -9,5 +9,5 @@ Surface Atlas bundles the following third-party components. Burp Suite and the M
   https://bitbucket.org/snakeyaml/snakeyaml
 
 Apache License 2.0 text: https://www.apache.org/licenses/LICENSE-2.0
-Surface Atlas itself is licensed under the GNU General Public License v3.0 (see LICENSE); Apache-2.0 components are
+Attack Surface Mapper itself is licensed under the GNU General Public License v3.0 (see LICENSE); Apache-2.0 components are
 GPL-3.0 compatible.

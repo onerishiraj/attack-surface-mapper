@@ -1,12 +1,12 @@
-# BApp Store acceptance criteria: how Surface Atlas – Attack Surface Mapper meets them
+# BApp Store acceptance criteria: how Attack Surface Mapper meets them
 
-This page goes through PortSwigger's acceptance criteria for BApp Store extensions. For each one it says how Surface
-Atlas meets it and where to check. Test names refer to `src/test/java/io/surfaceatlas/...`.
+This page goes through PortSwigger's acceptance criteria for BApp Store extensions. For each one it says how Attack
+Surface Mapper meets it and where to check. Test names refer to `src/test/java/io/attacksurfacemapper/...`.
 
 | # | Criterion | How it is met | Evidence |
 |---|---|---|---|
 | 1 | Performs a unique function | No existing BApp combines a live endpoint map (several graph layouts), per-endpoint × role × checklist coverage tracking, offline OWASP-mapped test ideas and snapshot comparison. Partial overlaps (logic mapping, scope monitoring, progress tracking, AI HTTP analysis) each cover one slice | `listing.md` |
-| 2 | Clear, descriptive name | "Surface Atlas – Attack Surface Mapper": the extension name, suite tab and window titles say what it does (maps the attack surface). The repository is `attack-surface-mapper` | `Product.NAME` |
+| 2 | Clear, descriptive name | "Attack Surface Mapper": the extension name, suite tab and window titles say what it does (maps the attack surface). The repository is `attack-surface-mapper` | `Product.NAME` |
 | 3 | Operates securely; untrusted data handled safely | Captured and imported data is untrusted: bounded parsers, XML with DTDs/external entities disabled, YAML parsed into plain data trees with alias and size limits, archive size/entry limits, no remote references fetched. The HTML report carries a no-network CSP and inserts data with `textContent` only. Model output is shown as plain text. Secrets are redacted in exports and AI prompts | `ImportTest`, `ExportTest.htmlReportIsOfflineAndInert`, `AiCoreTest.promptIsRedactedDelimitedAndExplainsUntrustedData`, `docs/privacy.md` |
 | 4 | Includes all dependencies | One JAR bundling sqlite-jdbc and Jackson; Montoya is compile-only | `build.gradle.kts`, `THIRD_PARTY_NOTICES` |
 | 5 | Threads keep the UI responsive; background exceptions logged | HTTP handler only copies bounded bytes into a queue. Ingest, storage, layout, imports, exports and AI calls run on dedicated threads. The Inventory and Threat model tables are built off the Swing thread; only the newest result is applied. Search fields are debounced (Endpoint picker 150 ms, workspace search 200 ms). The graph canvas reuses colours, strokes, edge paths and the arrow shape across repaints. Background exceptions go to Burp's error output with full stack traces | `CapturePipelineTest`, `BenchmarkTest`, `InventoryAsyncTest`, `EndpointPickerTest`, `PaintCacheTest`, `Log.error` |
@@ -37,5 +37,5 @@ Atlas meets it and where to check. Test names refer to `src/test/java/io/surface
 ## Data handling summary for reviewers
 - **Passive.** Nothing is intercepted, modified, replayed or scanned automatically. In Professional, the passive scan check only reads the messages Burp's own scanner is auditing.
 - **Scope.** Capture follows Burp's target scope by default.
-- **Storage.** Projects live in `~/.surface-atlas/projects/` (folders 0700, files 0600 where supported).
+- **Storage.** Projects live in `~/.attack-surface-mapper/projects/` (folders 0700, files 0600 where supported).
 - **Exports.** Redacted by default.

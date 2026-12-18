@@ -9,7 +9,7 @@
 | `layouts` | Pinned/manual node positions per view |
 | `settings` | Project settings (normalisation rules, relationship options, capture settings, checklist) |
 
-A database written by a newer Surface Atlas – Attack Surface Mapper (higher schema version) is refused rather than modified.
+A database written by a newer Attack Surface Mapper (higher schema version) is refused rather than modified.
 
 ## Key entities
 - **Endpoint**: origin, method, template, operation, resource kind, evidence level, first/last seen, count, status counts,
@@ -28,9 +28,9 @@ A database written by a newer Surface Atlas – Attack Surface Mapper (higher sc
 The denominator is observed endpoints, excluding static assets, scripts and hidden endpoints, multiplied by checklist
 categories, minus pairs marked *not applicable*. A pair counts as covered when any role has *pass* or *finding* for it.
 
-## Export format (`surface-atlas-export`, schema version 1)
+## Export format (`attack-surface-mapper-export`, schema version 1)
 ```json
-{ "format": "surface-atlas-export", "schemaVersion": 1, "generator": "Surface Atlas – Attack Surface Mapper", "generatedAt": "…", "project": "…",
+{ "format": "attack-surface-mapper-export", "schemaVersion": 1, "generator": "Attack Surface Mapper", "generatedAt": "…", "project": "…",
   "scope": "Whole project", "redacted": true, "redactions": { "headers": 4, … },
   "data": { "endpoints": [], "edges": [], "annotations": [], "groups": [], "roles": [], "categories": [],
             "tests": [], "findings": [], "recordings": [], "snapshots": [], "layouts": {}, "settings": {} },
@@ -38,5 +38,5 @@ categories, minus pairs marked *not applicable*. A pair counts as covered when a
                  "requestBodyEncoding": "text|base64", "status": 200, … } ] }
 ```
 - Entities use the same JSON as the database. Collections are sorted by id, so equal projects export identically.
-- A **bundle** is a zip containing `manifest.json` (format `surface-atlas-bundle`, file list with SHA-256), `project.json` (the
+- A **bundle** is a zip containing `manifest.json` (format `attack-surface-mapper-bundle`, file list with SHA-256), `project.json` (the
   export above) and `README.txt`. Bundles and JSON exports are always imported into a **new** project.

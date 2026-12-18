@@ -9,5 +9,5 @@ build/
 /out/
 /local/
 # never commit assessment data
-*.surface-atlas
-*.surface-atlas.zip
+*.attack-surface-mapper
+*.attack-surface-mapper.zip

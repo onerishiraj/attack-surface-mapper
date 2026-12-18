@@ -16,7 +16,7 @@ Burp history / files ──► RecordImporter / FileImporters ─┐
                      ExportBuilder → Redactor → writers (JSON, bundle, CSV, HAR, graph, image, HTML)
 ```
 
-## Packages (`io.surfaceatlas`)
+## Packages (`io.attacksurfacemapper`)
 | Package | Responsibility |
 |---|---|
 | `extension` | Burp entry point, `Lifecycle` (single owner of threads, listeners, windows; ordered unload), `BurpBridge` (native editors, Repeater/Intruder, theme) |
@@ -37,7 +37,7 @@ Burp history / files ──► RecordImporter / FileImporters ─┐
 - **One capture worker** correlates requests with responses and runs the `Ingestor` under the model write lock.
 - **The model** is guarded by a read/write lock. Listeners are notified after the lock is released. `UiRefresher`
   coalesces change kinds and refreshes only each window's active view, on the EDT.
-- **Projections and layouts** run on `surface-atlas-layout`. A generation counter drops stale results.
+- **Projections and layouts** run on `attack-surface-mapper-layout`. A generation counter drops stale results.
 - **Persistence** flushes dirty entities and new records in one transaction every 2 seconds, and on close.
 - **Unload** runs in order: stop capture → deregister handlers → close windows → stop executors → final flush → close
   the database. Every step is covered by tests asserting that the threads stopped.

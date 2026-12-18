@@ -1,13 +1,13 @@
 # User guide
 
-New to Surface Atlas – Attack Surface Mapper? Start with the [Frequently asked questions](#frequently-asked-questions) at the end of this guide.
+New to Attack Surface Mapper? Start with the [Frequently asked questions](#frequently-asked-questions) at the end of this guide.
 
 ## 1. Start a project
-Open the **Surface Atlas – Attack Surface Mapper** tab. Use **Projects…** to create one project per assessment, then open, rename, back up or delete
+Open the **Attack Surface Mapper** tab. Use **Projects…** to create one project per assessment, then open, rename, back up or delete
 projects. Every project is a separate local database.
 
 ## 2. Decide what to capture
-Capture settings are in Burp's own **Settings** window: choose **Assess ▾ → Capture settings…** in the Surface Atlas – Attack Surface Mapper tab
+Capture settings are in Burp's own **Settings** window: choose **Assess ▾ → Capture settings…** in the Attack Surface Mapper tab
 (or open Burp's **Settings** and go to **Extensions**, or type *capture* in the Settings search box). Each project has its own settings; change them and press **Apply**. They control:
 - the tools to listen to (Proxy by default);
 - scope: Burp's target scope or a domain list, plus exclusions;
@@ -19,8 +19,8 @@ The **● Capturing / ❚❚ Capture paused** button stops capture instantly. Ou
 ## 3. Bring in what you already have
 **Import…** offers two sources:
 - **Burp history, site map and scanner issues**, with a preview and a cancel button.
-- **A file**: HAR, Burp "Save items" XML, OpenAPI/Swagger, sitemap.xml, URL list, CSV with a `url` column, or a Surface Atlas – Attack Surface Mapper
-  bundle/JSON. A Surface Atlas – Attack Surface Mapper bundle or JSON always becomes a new project.
+- **A file**: HAR, Burp "Save items" XML, OpenAPI/Swagger, sitemap.xml, URL list, CSV with a `url` column, or an Attack Surface Mapper
+  bundle/JSON. An Attack Surface Mapper bundle or JSON always becomes a new project.
 
 Nothing a file refers to is fetched. Spec and URL-list entries appear as *declared* or *referenced* endpoints until you
 actually request them.
@@ -61,7 +61,7 @@ actually request them.
 
 ## 5. Test systematically
 - **Roles.** Use **Assess ▾ → Acting as role…** to set the role your browser is logged in as. New traffic is attributed
-  to that role and feeds the access matrix. Surface Atlas – Attack Surface Mapper never guesses roles from cookies.
+  to that role and feeds the access matrix. Attack Surface Mapper never guesses roles from cookies.
 - **Workflows.** **Assess ▾ → Record workflow…** records the order of the requests you make next as a named workflow,
   optionally limited to some origins. Requests closer than 300 ms are marked as possibly parallel.
 - **Checklist.** Set each endpoint's status in the Tests tab. Coverage counts a pair as covered when you mark it
@@ -70,7 +70,7 @@ actually request them.
 - **Groups, roles and checklist.** Edit them in **Assess ▾ → Function groups and rules…** and **Roles and checklist…**.
 
 ## 6. Security tab and Threat model
-Surface Atlas – Attack Surface Mapper reads the traffic it has already captured and suggests what to test. It never sends anything to the target.
+Attack Surface Mapper reads the traffic it has already captured and suggests what to test. It never sends anything to the target.
 
 **Security tab (inspector).** Select an endpoint and open **Security**.
 - **Auth & tokens** describes what was observed for that endpoint:
@@ -171,20 +171,20 @@ Every endpoint's first observation keeps its evidence, and older repeats keep th
 so use **Back up first…** if you may need the bodies later.
 
 ## 12. If something goes wrong
-- If Burp quits unexpectedly, a banner tells you the last saved state was restored. Surface Atlas – Attack Surface Mapper saves every 2 s.
+- If Burp quits unexpectedly, a banner tells you the last saved state was restored. Attack Surface Mapper saves every 2 s.
 - Save errors appear in the status bar and are retried.
-- Surface Atlas – Attack Surface Mapper's log lines appear in Burp's **Extensions → Output/Errors** and contain no traffic.
+- Attack Surface Mapper's log lines appear in Burp's **Extensions → Output/Errors** and contain no traffic.
 
 ## Frequently asked questions
 
-New to Surface Atlas – Attack Surface Mapper? Here are answers to the questions people most often ask when they start using it.
+New to Attack Surface Mapper? Here are answers to the questions people most often ask when they start using it.
 
 ### Getting started
 
 **Which file do I download, and from where?**
-Download the latest `Surface-Atlas-<version>.jar` (for example `Surface-Atlas-1.2.0.jar`) from the **Releases** page of
+Download the latest `Attack-Surface-Mapper-<version>.jar` (for example `Attack-Surface-Mapper-1.3.0.jar`) from the **Releases** page of
 the GitHub repository (under **Assets**). This is the only file you need. The `.sha256` file next to it lets you check
-the download wasn't damaged or altered: `shasum -a 256 Surface-Atlas-<version>.jar` should print the same value.
+the download wasn't damaged or altered: `shasum -a 256 Attack-Surface-Mapper-<version>.jar` should print the same value.
 
 **Does it work in Burp Suite Community Edition?**
 Yes. Everything works in Community except **AI analysis**, which needs Burp Suite Professional with Burp AI. Burp's
@@ -192,35 +192,35 @@ Yes. Everything works in Community except **AI analysis**, which needs Burp Suit
 yourself through Burp.
 
 **I installed it. Where is it?**
-Look for the **Surface Atlas – Attack Surface Mapper** tab along the top of Burp, next to tabs like Proxy and Target. If it isn't there, open
-**Extensions → Installed**, check Surface Atlas – Attack Surface Mapper is listed and ticked, and look at its **Errors** tab.
+Look for the **Attack Surface Mapper** tab along the top of Burp, next to tabs like Proxy and Target. If it isn't there, open
+**Extensions → Installed**, check Attack Surface Mapper is listed and ticked, and look at its **Errors** tab.
 
 ### If it isn't working
 
 **Why is my map empty?**
-Almost always because your target isn't in **Burp's target scope** yet. Surface Atlas – Attack Surface Mapper only records websites in scope, so it
+Almost always because your target isn't in **Burp's target scope** yet. Attack Surface Mapper only records websites in scope, so it
 never stores traffic from other sites you visit. In Burp, go to **Target → Site map**, right-click your target's host
 and choose **Add to scope**, then browse the site again. Other possible reasons:
 - capture is paused: the button shows **❚❚ Capture paused**; click it to resume;
 - the traffic came from a Burp tool that isn't ticked under **Capture from Burp tools** in the capture settings
   (Burp **Settings → Extensions**; only **Proxy** and **Repeater** are ticked at first);
-- the traffic was sent before Surface Atlas – Attack Surface Mapper was installed; see the next question.
+- the traffic was sent before Attack Surface Mapper was installed; see the next question.
 
-**I browsed the site before installing Surface Atlas – Attack Surface Mapper. Is that traffic lost?**
-No. Burp still has it. Live capture only sees traffic sent after Surface Atlas – Attack Surface Mapper is running; to bring in what Burp already
+**I browsed the site before installing Attack Surface Mapper. Is that traffic lost?**
+No. Burp still has it. Live capture only sees traffic sent after Attack Surface Mapper is running; to bring in what Burp already
 has, click **Import… → Burp history, site map and scanner issues**.
 
 **Why does a request say "no response"?**
 The server never finished replying. This is normal for live streams (for example, endpoints that push events
-continuously) and for requests that timed out. Surface Atlas – Attack Surface Mapper shows this honestly instead of inventing a status code.
+continuously) and for requests that timed out. Attack Surface Mapper shows this honestly instead of inventing a status code.
 
 **Why are the AI options greyed out?**
 In Burp Community this is expected: AI analysis needs Burp Suite Professional with Burp AI. Hover over a greyed-out
-item to see the reason. In Professional, make sure AI is enabled for Surface Atlas – Attack Surface Mapper in Burp's **Extensions** settings.
+item to see the reason. In Professional, make sure AI is enabled for Attack Surface Mapper in Burp's **Extensions** settings.
 
-**I closed Burp Community and my proxy history is gone. Did Surface Atlas – Attack Surface Mapper lose my data too?**
-No. Burp Community doesn't save its own history when it closes, but Surface Atlas – Attack Surface Mapper keeps everything it has already recorded or
-imported in its own project. Tip: if you want Surface Atlas – Attack Surface Mapper to have Burp's history, run **Import…** before closing Burp.
+**I closed Burp Community and my proxy history is gone. Did Attack Surface Mapper lose my data too?**
+No. Burp Community doesn't save its own history when it closes, but Attack Surface Mapper keeps everything it has already recorded or
+imported in its own project. Tip: if you want Attack Surface Mapper to have Burp's history, run **Import…** before closing Burp.
 
 ### Bringing in data
 
@@ -261,12 +261,12 @@ separate file, so data never mixes.
 6. When the crawl finishes, untick **Scanner** again and press **Apply**, so later audit scans don't flow into this
    project.
 
-Tip: set up Surface Atlas – Attack Surface Mapper **before** you start the scan. If you start a scan first and then pause it, resuming won't resend
+Tip: set up Attack Surface Mapper **before** you start the scan. If you start a scan first and then pause it, resuming won't resend
 the requests already made; use **Scan again** to start from the beginning.
 
 ### Safety and your data
 
-**Will Surface Atlas – Attack Surface Mapper attack my target or send requests to it?**
+**Will Attack Surface Mapper attack my target or send requests to it?**
 No. It only watches traffic that passes through Burp and reads what Burp has already stored. It never sends, repeats,
 changes or scans anything. The only thing it ever sends is an AI analysis, and only after you've seen exactly what
 will be sent and pressed **Send**. In Burp Professional it also adds a passive check to Burp's scanner; that check
@@ -275,21 +275,21 @@ only reads the messages Burp is already auditing and sends nothing either.
 **In Burp Professional, why do some observations also appear as Burp scanner issues?**
 Some of the Security tab's configuration observations overlap with what Burp's scanner reports: cookie attributes,
 missing security headers, CORS, error and version disclosure, secrets in URLs, cleartext credentials and cacheable
-sensitive responses. In Professional, Surface Atlas – Attack Surface Mapper reports these as Burp scanner issues too (in **Dashboard** and
+sensitive responses. In Professional, Attack Surface Mapper reports these as Burp scanner issues too (in **Dashboard** and
 **Target → Issues**) whenever Burp passively audits the traffic, for example during a scan or a live audit task. Burp
 Community has no scanner, so there they appear only in the Security tab.
 
 **Where is my data stored?**
-On your own computer, in the `.surface-atlas` folder in your home folder. Each project is a local database that only your
+On your own computer, in the `.attack-surface-mapper` folder in your home folder. Each project is a local database that only your
 user account can open. Nothing is uploaded, and there is no telemetry.
 
 **Are passwords, tokens and cookies saved?**
 The full requests and responses you capture are kept in your local project as evidence, just as Burp keeps them, so
 treat project files as sensitive. Secret values are kept out of everything else: endpoint summaries, the Security tab,
-exports and reports. Exports are redacted by default, and turning that off asks for confirmation. Surface Atlas – Attack Surface Mapper does not
+exports and reports. Exports are redacted by default, and turning that off asks for confirmation. Attack Surface Mapper does not
 encrypt project files, so keep them on an encrypted disk if you need that.
 
-### Using Surface Atlas – Attack Surface Mapper
+### Using Attack Surface Mapper
 
 **How do I see the request and response for an endpoint?**
 Click the endpoint on the map, then open the **Evidence** tab in the inspector on the right. It uses Burp's own request
@@ -335,7 +335,7 @@ tab once you've confirmed it.
 
 ### Removing it
 
-**How do I remove Surface Atlas – Attack Surface Mapper and its data?**
-In Burp, open **Extensions → Installed**, select Surface Atlas – Attack Surface Mapper and click **Remove**. Your projects stay in the `.surface-atlas`
+**How do I remove Attack Surface Mapper and its data?**
+In Burp, open **Extensions → Installed**, select Attack Surface Mapper and click **Remove**. Your projects stay in the `.attack-surface-mapper`
 folder in your home folder, so they're there if you install it again. Delete that folder to remove all its data
 permanently.

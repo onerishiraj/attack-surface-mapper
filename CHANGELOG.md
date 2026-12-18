@@ -1,8 +1,15 @@
 # Changelog
 
+## 1.3.0
+- **Name.** The extension, repository, JAR (`Attack-Surface-Mapper-<version>.jar`) and Java package
+  (`io.attacksurfacemapper`) all use the name "Attack Surface Mapper".
+- **Projects folder.** Projects, logs and preferences now live in `~/.attack-surface-mapper`. Projects made with an
+  earlier version are not moved automatically: copy their folders into `~/.attack-surface-mapper/projects/`.
+- **Export ids.** JSON exports and bundles are written as `attack-surface-mapper-export` / `-bundle`.
+
 ## 1.2.0
 Changes from the first BApp Store review:
-- **Name.** The extension is now called "Surface Atlas – Attack Surface Mapper" (extension list, tab and windows).
+- **Name.** The extension is now called "Attack Surface Mapper" (extension list, tab and windows).
 - **Burp scanner issues (Professional).** Configuration observations that overlap Burp's passive checks (cookie
   attributes, security headers, CORS, error and version disclosure, secrets in URLs, cleartext credentials, cacheable
   sensitive responses) are raised as Burp scanner issues through a passive scan check. Community shows them in the
@@ -20,7 +27,7 @@ Changes from the first BApp Store review:
 - **Capture and import.**
   - Passive live capture through one Montoya HTTP handler: scope-aware, bounded and non-blocking.
   - Import of Burp Proxy history, the site map and scanner issues.
-  - File import: HAR, Burp XML, OpenAPI/Swagger, sitemap, URL list, CSV, and Surface Atlas – Attack Surface Mapper bundles/JSON.
+  - File import: HAR, Burp XML, OpenAPI/Swagger, sitemap, URL list, CSV, and Attack Surface Mapper bundles/JSON.
 - **Endpoint model.**
   - Conservative route normalisation.
   - GraphQL, SOAP and query-routed operations kept apart.

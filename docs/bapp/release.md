@@ -10,13 +10,13 @@
    ```
    export JAVA_HOME=/path/to/jdk-21
    ./gradlew clean test jar
-   shasum -a 256 build/libs/Surface-Atlas-<version>.jar
+   shasum -a 256 build/libs/Attack-Surface-Mapper-<version>.jar
    ```
 4. Tag and release:
    ```
-   git tag -a v<version> -m "Surface Atlas – Attack Surface Mapper <version>"
+   git tag -a v<version> -m "Attack Surface Mapper <version>"
    git push github v<version>
    ```
-   Then create a GitHub release for `v<version>` and attach `Surface-Atlas-<version>.jar` and its `.sha256`.
+   Then create a GitHub release for `v<version>` and attach `Attack-Surface-Mapper-<version>.jar` and its `.sha256`.
 5. Run `pre-submit-checklist.md`.
 6. File the submission issue as described in `submission.md`.

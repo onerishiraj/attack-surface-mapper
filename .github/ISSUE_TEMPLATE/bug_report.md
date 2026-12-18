@@ -13,10 +13,10 @@ labels: bug
 2.
 
 **Versions**
-- Surface Atlas – Attack Surface Mapper:
+- Attack Surface Mapper:
 - Burp Suite version and edition (Community / Professional):
 - Operating system:
 
 **Logs**
-Paste relevant lines from Extensions → Installed → Surface Atlas – Attack Surface Mapper → Errors, or from `~/.surface-atlas/logs/surface-atlas.log`.
+Paste relevant lines from Extensions → Installed → Attack Surface Mapper → Errors, or from `~/.attack-surface-mapper/logs/attack-surface-mapper.log`.
 Remove hostnames, cookies or other target data first.

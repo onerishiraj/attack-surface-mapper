@@ -1,16 +1,16 @@
 # Privacy and security
 
-## What Surface Atlas – Attack Surface Mapper does and does not do
-- **Passive.** The HTTP handler returns every request and response unchanged. Surface Atlas – Attack Surface Mapper never intercepts, rewrites,
+## What Attack Surface Mapper does and does not do
+- **Passive.** The HTTP handler returns every request and response unchanged. Attack Surface Mapper never intercepts, rewrites,
   replays, scans or sends traffic. "Send to Repeater/Intruder" happens only when you click it.
-- **No network access of its own.** Surface Atlas – Attack Surface Mapper makes no outbound requests on its own, has no telemetry, update checks or
+- **No network access of its own.** Attack Surface Mapper makes no outbound requests on its own, has no telemetry, update checks or
   advertising, and loads no remote code or resources. The one exception is AI analysis (below), which happens only when
   you press **Send**.
   - Imported files are treated as untrusted data.
   - URLs, remote `$ref`s and nested sitemaps inside them are recorded, never fetched.
   - The HTML report carries a Content-Security-Policy that blocks all network access.
 - **Scope by default.** Live capture and imports follow Burp's target scope (or your domain list), and the tools you
-  select. Surface Atlas – Attack Surface Mapper never silently captures all traffic. You pause capture with one click.
+  select. Attack Surface Mapper never silently captures all traffic. You pause capture with one click.
 
 ## AI analysis
 - **Nothing is sent automatically.** Every AI request starts from a menu and opens a preview that shows the exact text
@@ -36,9 +36,9 @@
   - Exports include analyses only when notes are included, and redacted exports redact them as well.
 
 ## Where data is stored
-- `~/.surface-atlas/projects/<name-id>/project.db` (SQLite, WAL). The folder is owner-only (0700) and the files 0600 where the
+- `~/.attack-surface-mapper/projects/<name-id>/project.db` (SQLite, WAL). The folder is owner-only (0700) and the files 0600 where the
   OS supports POSIX permissions.
-- **Not encrypted.** Surface Atlas – Attack Surface Mapper does not encrypt data at rest. Rely on full-disk encryption and your OS account, and treat
+- **Not encrypted.** Attack Surface Mapper does not encrypt data at rest. Rely on full-disk encryption and your OS account, and treat
   project folders as confidential assessment data.
 - Evidence (HTTP messages) is stored gzip-compressed, with configurable size caps. Nothing expires automatically.
   **Projects → Storage…** strips bodies from older repeats on request. Delete or back up the project when the
@@ -50,7 +50,7 @@
 - **Sensitive values are never sampled.** Parameter values whose names look sensitive are never stored as examples.
   Examples include passwords, tokens, session ids, CSRF tokens, API keys, `code`/`state`/`access_token` and SAML
   messages.
-- **Security observations keep no secrets.** Per endpoint, Surface Atlas – Attack Surface Mapper stores credential *kinds and names* (for example
+- **Security observations keep no secrets.** Per endpoint, Attack Surface Mapper stores credential *kinds and names* (for example
   "Cookie: sid", "Bearer"), JWT algorithms and claim names, cookie flags, and security-header values passed through
   redaction. It never stores cookie, token or password values.
 - **URLs are masked.** Endpoint examples and redirect/link evidence text are stored with sensitive query values replaced
@@ -78,7 +78,7 @@ confirm a warning. Redaction is pattern-based and conservative, not a guarantee:
   internal entity is expanded.
 - **YAML** is parsed with alias, nesting-depth and size limits.
 - **JSON** (HAR, exports) is parsed with Jackson stream limits.
-- **Bundles** are read in memory and never extracted to disk. Surface Atlas – Attack Surface Mapper rejects:
+- **Bundles** are read in memory and never extracted to disk. Attack Surface Mapper rejects:
   - path traversal and absolute names;
   - too many entries;
   - oversized entries, counted while inflating;

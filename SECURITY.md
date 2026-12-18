@@ -1,10 +1,10 @@
 # Security policy
 
 ## Reporting a vulnerability
-Please report security problems in Surface Atlas – Attack Surface Mapper privately, through GitHub's **Report a vulnerability** button
+Please report security problems in Attack Surface Mapper privately, through GitHub's **Report a vulnerability** button
 (Security tab of this repository). Do not open a public issue for them.
 
-Include the Surface Atlas – Attack Surface Mapper version, the Burp Suite version and edition, and steps to reproduce. A minimal sample input is
+Include the Attack Surface Mapper version, the Burp Suite version and edition, and steps to reproduce. A minimal sample input is
 very helpful, for example an import file. Remove any real target data first.
 
 You can expect an acknowledgement within 7 days. Fixed versions are published through the BApp Store and the GitHub

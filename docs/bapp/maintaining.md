@@ -10,5 +10,5 @@ To publish an update:
 5. Open an issue in `PortSwigger/extension-portal` with the **Update for existing extension** template. Link the pull
    request and summarise the changes.
 
-Keep the extension name, the package (`io.surfaceatlas`) and the export format ids stable, so existing users' projects
+Keep the extension name, the package (`io.attacksurfacemapper`) and the export format ids stable, so existing users' projects
 and exports keep working. Schema changes go through a new forward-only migration in `Schema.java`.

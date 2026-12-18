@@ -1,6 +1,6 @@
 # Benchmarks
 
-All numbers come from `LayoutTest.scaleBenchmark` (`./gradlew test --tests io.surfaceatlas.layout.LayoutTest`), which writes
+All numbers come from `LayoutTest.scaleBenchmark` (`./gradlew test --tests io.attacksurfacemapper.layout.LayoutTest`), which writes
 `build/layout-benchmark.txt`. Data is synthetic (`fixture/Synthetic.java`: deterministic fake hosts and paths, JSON
 request bodies for non-GET methods, no response bodies). Single run, warm JVM after the first size, so treat the
 numbers as orders of magnitude, not guarantees.

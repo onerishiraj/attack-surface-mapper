@@ -2,7 +2,7 @@
 
 - [ ] `./gradlew clean test jar` passes on a clean checkout with JDK 21.
 - [ ] `./gradlew test -Pgui` passes on a machine with a display.
-- [ ] Two clean builds produce the same SHA-256 for `build/libs/Surface-Atlas-<version>.jar`.
+- [ ] Two clean builds produce the same SHA-256 for `build/libs/Attack-Surface-Mapper-<version>.jar`.
 - [ ] **Burp Community** on the bundled JRE:
   - [ ] the extension loads and the tab appears;
   - [ ] browsing an in-scope site fills the map;

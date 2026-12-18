@@ -2,7 +2,7 @@ plugins {
     java
 }
 
-group = "io.surfaceatlas"
+group = "io.attacksurfacemapper"
 
 java {
     toolchain { languageVersion = JavaLanguageVersion.of(21) }

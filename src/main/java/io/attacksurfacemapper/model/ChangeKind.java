@@ -1,0 +1,5 @@
+package io.attacksurfacemapper.model;
+
+public enum ChangeKind {
+    ENDPOINTS, EDGES, RECORDS, ANNOTATIONS, GROUPS, ROLES, TESTS, FINDINGS, ANALYSES, RECORDINGS, SNAPSHOTS, LAYOUT, SETTINGS, PROJECT
+}
