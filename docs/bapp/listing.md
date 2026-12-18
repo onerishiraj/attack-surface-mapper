@@ -7,7 +7,7 @@ ideas and optional Burp AI analysis.
 
 **Description:**
 
-Surface Atlas turns the traffic you browse, and the history and files you import, into a live map of the application
+Surface Atlas – Attack Surface Mapper turns the traffic you browse, and the history and files you import, into a live map of the application
 under test. It shows the map as directory trees, mind maps, functional clusters, workflow and relation graphs, and
 sequence diagrams of recorded journeys. It also tracks what you have tested: per endpoint, per role, per checklist
 item.
@@ -33,7 +33,7 @@ item.
   - HTML report, JSON, CSV, HAR, GraphML, Mermaid, SVG, PNG and PDF.
   - Redacted by default.
 
-Surface Atlas is local-first and passive. It never modifies, replays or scans traffic on its own. In Burp Professional
+Surface Atlas – Attack Surface Mapper is local-first and passive. It never modifies, replays or scans traffic on its own. In Burp Professional
 it adds a passive check to Burp's scanner, so its configuration observations also appear as Burp issues. It makes no network requests of
 its own and keeps every project in a local SQLite file.
 

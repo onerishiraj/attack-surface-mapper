@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/** Root of all Surface Atlas UI: the Burp suite tab plus any number of pop-out windows, all over one shared model. */
+/** Root of all Surface Atlas – Attack Surface Mapper UI: the Burp suite tab plus any number of pop-out windows, all over one shared model. */
 public final class AtlasUi implements Workspace.Host {
     private static final int MAX_WINDOWS = 4;
     private final UiContext ctx;

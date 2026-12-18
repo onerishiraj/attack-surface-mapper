@@ -14,7 +14,7 @@
    ```
 4. Tag and release:
    ```
-   git tag -a v<version> -m "Surface Atlas <version>"
+   git tag -a v<version> -m "Surface Atlas – Attack Surface Mapper <version>"
    git push github v<version>
    ```
    Then create a GitHub release for `v<version>` and attach `Surface-Atlas-<version>.jar` and its `.sha256`.

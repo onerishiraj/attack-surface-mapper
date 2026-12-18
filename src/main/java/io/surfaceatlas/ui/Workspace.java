@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * The complete Surface Atlas workspace: command bar, summary, navigation, active view, inspector and status bar. One
+ * The complete Surface Atlas – Attack Surface Mapper workspace: command bar, summary, navigation, active view, inspector and status bar. One
  * instance lives in the Burp tab and one in each pop-out window; they share the model and selection but each has
  * its own filter, active view and viewport.
  */

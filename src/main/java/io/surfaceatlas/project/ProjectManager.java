@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
-/** Projects live in separate directories under the Surface Atlas home, each with its own database. */
+/** Projects live in separate directories under the Surface Atlas – Attack Surface Mapper home, each with its own database. */
 public final class ProjectManager {
     private final Path root;
 

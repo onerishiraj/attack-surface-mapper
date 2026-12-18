@@ -1,6 +1,6 @@
 # Surface Atlas – Attack Surface Mapper
 
-Surface Atlas is a Burp Suite extension for authorized security testing. It turns the traffic you browse, and the history and
+Surface Atlas – Attack Surface Mapper is a Burp Suite extension for authorized security testing. It turns the traffic you browse, and the history and
 files you import, into a live visual map of the application. You get directory trees, mind maps, functional clusters,
 workflow graphs and coverage heatmaps. It also tracks which endpoints you have tested, for which roles, against which
 checklist items.
@@ -16,7 +16,7 @@ It is **local-first and passive**:
 ## Quick start
 1. **Download** the latest [`Surface-Atlas-<version>.jar`](https://github.com/onerishiraj/attack-surface-mapper/releases/latest)
    from the **Releases** page (under **Assets**).
-2. **Install:** in Burp, open **Extensions → Installed → Add**, choose type **Java**, and select the JAR. A **Surface Atlas**
+2. **Install:** in Burp, open **Extensions → Installed → Add**, choose type **Java**, and select the JAR. A **Surface Atlas – Attack Surface Mapper**
    tab appears.
 3. **Add your target to Burp's scope:** **Target → Site map**, right-click the host → **Add to scope**.
    Without this step nothing is recorded.
@@ -28,7 +28,7 @@ Stuck? See the [Frequently asked questions](docs/user-guide.md#frequently-asked-
 ## Features
 - **Capture.** Live, in-scope capture from the Burp tools you choose, plus import of Proxy history, the site map and
   scanner issues.
-- **File import.** HAR, Burp "Save items" XML, OpenAPI/Swagger (JSON or YAML), sitemap.xml, URL lists, CSV, and Surface Atlas
+- **File import.** HAR, Burp "Save items" XML, OpenAPI/Swagger (JSON or YAML), sitemap.xml, URL lists, CSV, and Surface Atlas – Attack Surface Mapper
   bundles.
 - **Endpoint model.** Each endpoint is identified by origin × method × normalised route (`/rooms/{id}`), with GraphQL, SOAP
   and query-routed operations kept apart. It also records:
@@ -68,7 +68,7 @@ Stuck? See the [Frequently asked questions](docs/user-guide.md#frequently-asked-
 1. Build the JAR (see Build) or take one you trust, and compare `shasum -a 256 Surface-Atlas-<version>.jar` with the
    `Surface-Atlas-<version>.jar.sha256` written next to it.
 2. In Burp, open **Extensions → Installed → Add**, choose type **Java**, then select the JAR.
-3. A **Surface Atlas – Attack Surface Mapper** tab appears. Surface Atlas opens (or creates) a project under `~/.surface-atlas/projects/`.
+3. A **Surface Atlas – Attack Surface Mapper** tab appears. Surface Atlas – Attack Surface Mapper opens (or creates) a project under `~/.surface-atlas/projects/`.
 
 Requirements: Burp Suite 2025.11 or newer (Community or Professional), on its bundled Java runtime. See
 [docs/compatibility.md](docs/compatibility.md) for what has been tested.
@@ -94,7 +94,7 @@ The Montoya API is compile-only. The JAR bundles sqlite-jdbc and Jackson (see `T
 - [Changelog](CHANGELOG.md)
 
 ## Responsible use
-Use Surface Atlas only on systems you are authorised to test. It records what you observe. It does not decide that something
+Use Surface Atlas – Attack Surface Mapper only on systems you are authorised to test. It records what you observe. It does not decide that something
 is vulnerable: role differences in the access matrix and scanner issues are prompts for manual verification.
 
 ## License

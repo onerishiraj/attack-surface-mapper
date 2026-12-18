@@ -16,7 +16,7 @@ import io.surfaceatlas.domain.ResponseState;
 
 import java.time.Instant;
 
-/** Thin conversion from Montoya message objects to Surface Atlas's Burp-free records, with bounded copying. */
+/** Thin conversion from Montoya message objects to Surface Atlas – Attack Surface Mapper's Burp-free records, with bounded copying. */
 public final class BurpMessages {
     private BurpMessages() {}
 

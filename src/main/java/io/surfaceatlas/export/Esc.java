@@ -1,6 +1,6 @@
 package io.surfaceatlas.export;
 
-/** Escaping for every text format Surface Atlas writes. Untrusted values (paths, labels, notes) always pass through here. */
+/** Escaping for every text format Surface Atlas – Attack Surface Mapper writes. Untrusted values (paths, labels, notes) always pass through here. */
 public final class Esc {
     private Esc() {}
 

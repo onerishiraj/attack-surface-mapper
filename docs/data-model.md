@@ -9,7 +9,7 @@
 | `layouts` | Pinned/manual node positions per view |
 | `settings` | Project settings (normalisation rules, relationship options, capture settings, checklist) |
 
-A database written by a newer Surface Atlas (higher schema version) is refused rather than modified.
+A database written by a newer Surface Atlas – Attack Surface Mapper (higher schema version) is refused rather than modified.
 
 ## Key entities
 - **Endpoint**: origin, method, template, operation, resource kind, evidence level, first/last seen, count, status counts,
@@ -30,7 +30,7 @@ categories, minus pairs marked *not applicable*. A pair counts as covered when a
 
 ## Export format (`surface-atlas-export`, schema version 1)
 ```json
-{ "format": "surface-atlas-export", "schemaVersion": 1, "generator": "Surface Atlas", "generatedAt": "…", "project": "…",
+{ "format": "surface-atlas-export", "schemaVersion": 1, "generator": "Surface Atlas – Attack Surface Mapper", "generatedAt": "…", "project": "…",
   "scope": "Whole project", "redacted": true, "redactions": { "headers": 4, … },
   "data": { "endpoints": [], "edges": [], "annotations": [], "groups": [], "roles": [], "categories": [],
             "tests": [], "findings": [], "recordings": [], "snapshots": [], "layouts": {}, "settings": {} },

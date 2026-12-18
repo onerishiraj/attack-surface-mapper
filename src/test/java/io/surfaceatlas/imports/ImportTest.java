@@ -161,7 +161,7 @@ class ImportTest {
         ObjectNode newer = (ObjectNode) Json.MAPPER.readTree(entries.get("project.json"));
         newer.put("schemaVersion", ExportData.SCHEMA_VERSION + 1);
         IOException e4 = assertThrows(IOException.class, () -> AtlasImport.intoNewProject(app, newer, null));
-        assertTrue(e4.getMessage().contains("Update Surface Atlas"));
+        assertTrue(e4.getMessage().contains("Update Surface Atlas – Attack Surface Mapper"));
     }
 
     static byte[] zip(java.util.Map<String, String> files) throws Exception {

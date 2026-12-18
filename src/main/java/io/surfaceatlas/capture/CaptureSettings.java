@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Operator capture choices. Defaults: Proxy + Repeater, Burp target scope, static assets kept as metadata only.
- * With BURP_SCOPE and an empty Burp scope nothing is captured (the UI explains this); Surface Atlas never captures
+ * With BURP_SCOPE and an empty Burp scope nothing is captured (the UI explains this); Surface Atlas – Attack Surface Mapper never captures
  * everything silently.
  */
 public record CaptureSettings(boolean paused, Set<ToolKind> tools, ScopeMode scopeMode, List<String> domains,

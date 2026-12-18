@@ -20,7 +20,7 @@ Changes from the first BApp Store review:
 - **Capture and import.**
   - Passive live capture through one Montoya HTTP handler: scope-aware, bounded and non-blocking.
   - Import of Burp Proxy history, the site map and scanner issues.
-  - File import: HAR, Burp XML, OpenAPI/Swagger, sitemap, URL list, CSV, and Surface Atlas bundles/JSON.
+  - File import: HAR, Burp XML, OpenAPI/Swagger, sitemap, URL list, CSV, and Surface Atlas – Attack Surface Mapper bundles/JSON.
 - **Endpoint model.**
   - Conservative route normalisation.
   - GraphQL, SOAP and query-routed operations kept apart.

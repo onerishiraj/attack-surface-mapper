@@ -1,6 +1,6 @@
 # Local smoke test harness (synthetic data only)
 
-`fixture_app.py` is a tiny localhost application with fake routes and values. It is only for exercising Surface Atlas through
+`fixture_app.py` is a tiny localhost application with fake routes and values. It is only for exercising Surface Atlas – Attack Surface Mapper through
 Burp; it never leaves 127.0.0.1.
 
 ```sh

@@ -17,6 +17,6 @@ WARNING: Restricted methods will be blocked in a future release unless native ac
 ```
 
 This is a warning today. If a future Burp ships a JDK that blocks restricted native access by default (and does not launch
-extensions with `--enable-native-access`), Surface Atlas's storage will fail to open. Surface Atlas reports this at startup (the
+extensions with `--enable-native-access`), Surface Atlas – Attack Surface Mapper's storage will fail to open. Surface Atlas – Attack Surface Mapper reports this at startup (the
 diagnostics line `SQLite: FAILED …`) instead of failing silently. Mitigation options at that point: Burp's JVM option
 `--enable-native-access=ALL-UNNAMED`, or a pure-Java storage fallback.

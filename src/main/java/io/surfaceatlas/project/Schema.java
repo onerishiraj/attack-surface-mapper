@@ -47,7 +47,7 @@ public final class Schema {
         }
     }
 
-    /** Migrates to {@link #CURRENT}. Refuses databases written by a newer Surface Atlas. */
+    /** Migrates to {@link #CURRENT}. Refuses databases written by a newer Surface Atlas – Attack Surface Mapper. */
     public static void migrate(Connection c) throws SQLException {
         int v = version(c);
         if (v > CURRENT) throw new SQLException("Project was created by a newer " + io.surfaceatlas.Product.NAME + " (schema " + v + " > " + CURRENT + ")");

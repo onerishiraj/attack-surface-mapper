@@ -46,7 +46,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Imports a Surface Atlas JSON export or bundle into a NEW project (never merged into the open one), so the result is
+ * Imports a Surface Atlas – Attack Surface Mapper JSON export or bundle into a NEW project (never merged into the open one), so the result is
  * exactly what was exported. Bundles are verified against their manifest checksums; newer schema versions are refused.
  */
 public final class AtlasImport {

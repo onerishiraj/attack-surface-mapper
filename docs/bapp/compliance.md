@@ -1,4 +1,4 @@
-# BApp Store acceptance criteria: how Surface Atlas meets them
+# BApp Store acceptance criteria: how Surface Atlas – Attack Surface Mapper meets them
 
 This page goes through PortSwigger's acceptance criteria for BApp Store extensions. For each one it says how Surface
 Atlas meets it and where to check. Test names refer to `src/test/java/io/surfaceatlas/...`.

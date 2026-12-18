@@ -163,7 +163,7 @@ class ProjectStoreTest {
             s.putMeta("schema_version", "999");
         }
         Exception e = assertThrows(java.sql.SQLException.class, () -> ProjectStore.open(info, new ProjectModel()));
-        assertTrue(e.getMessage().contains("newer Surface Atlas"));
+        assertTrue(e.getMessage().contains("newer Surface Atlas – Attack Surface Mapper"));
         if (FilePermissions.posix()) {
             assertEquals("rwx------", PosixFilePermissions.toString(Files.getPosixFilePermissions(info.dir())));
             assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(info.database())));
